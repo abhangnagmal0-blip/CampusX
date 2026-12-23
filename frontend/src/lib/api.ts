@@ -1,19 +1,27 @@
 import type { AuthResponse, HealthResponse, MessageResponse, PublicUser } from '../types/auth';
 
+export interface ApiErrorDetail {
+  field: string;
+  message: string;
+}
+
 export class ApiError extends Error {
   status: number;
   code?: string;
+  details?: ApiErrorDetail[];
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, details?: ApiErrorDetail[]) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
 let accessToken: string | null = null;
 let refreshPromise: Promise<AuthResponse | null> | null = null;
+let onSessionExpired: (() => void) | null = null;
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
@@ -23,12 +31,69 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+export function setOnSessionExpired(handler: (() => void) | null) {
+  onSessionExpired = handler;
+}
+
 async function parseJsonSafe(res: Response): Promise<Record<string, unknown>> {
   try {
     return (await res.json()) as Record<string, unknown>;
   } catch {
     return {};
   }
+}
+
+const NO_REFRESH_PATHS = [
+  '/auth/refresh',
+  '/auth/login',
+  '/auth/logout',
+  '/auth/otp/',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/accept-invite',
+];
+
+function shouldAttemptRefresh(path: string): boolean {
+  return !NO_REFRESH_PATHS.some((p) => path.includes(p));
+}
+
+function parseErrorPayload(body: Record<string, unknown>, status: number): ApiError {
+  // Backend shape: { error: { code, message, details? } }
+  const errObj =
+    body.error && typeof body.error === 'object' && !Array.isArray(body.error)
+      ? (body.error as Record<string, unknown>)
+      : null;
+
+  if (errObj) {
+    const code = typeof errObj.code === 'string' ? errObj.code : undefined;
+    const message = typeof errObj.message === 'string' ? errObj.message : `Request failed (${status})`;
+    const details = Array.isArray(errObj.details)
+      ? (errObj.details as ApiErrorDetail[]).filter(
+          (d) => d && typeof d.field === 'string' && typeof d.message === 'string',
+        )
+      : undefined;
+    return new ApiError(message, status, code, details);
+  }
+
+  // Fallback for flat shapes or proxy failures when backend is offline
+  const hasFlatMessage = typeof body.message === 'string' || typeof body.error === 'string';
+  const message =
+    typeof body.message === 'string'
+      ? body.message
+      : typeof body.error === 'string'
+        ? body.error
+        : status >= 500
+          ? import.meta.env.DEV
+            ? 'Backend API (http://localhost:4000) is offline. Start PostgreSQL + backend, or use Instant UI Design Preview.'
+            : 'Service is temporarily unavailable. Please try again later.'
+          : `Request failed (${status})`;
+  const code =
+    typeof body.code === 'string'
+      ? body.code
+      : !hasFlatMessage && status >= 500
+        ? 'API_OFFLINE'
+        : undefined;
+  return new ApiError(message, status, code);
 }
 
 async function request<T>(
@@ -50,31 +115,17 @@ async function request<T>(
     credentials: 'include',
   });
 
-  if (res.status === 401 && retryOn401 && !path.includes('/auth/refresh') && !path.includes('/auth/login')) {
+  if (res.status === 401 && retryOn401 && shouldAttemptRefresh(path)) {
     const refreshed = await refreshSession();
     if (refreshed) {
       return request<T>(path, options, false);
     }
+    onSessionExpired?.();
   }
 
   if (!res.ok) {
     const body = await parseJsonSafe(res);
-    const hasBackendPayload = typeof body.message === 'string' || typeof body.error === 'string';
-    const message =
-      typeof body.message === 'string'
-        ? body.message
-        : typeof body.error === 'string'
-          ? body.error
-          : res.status >= 500
-            ? 'Backend API (http://localhost:4000) is offline. Start PostgreSQL + backend, or use Instant UI Design Preview on the left.'
-            : `Request failed (${res.status})`;
-    const code =
-      typeof body.code === 'string'
-        ? body.code
-        : !hasBackendPayload && res.status >= 500
-          ? 'API_OFFLINE'
-          : undefined;
-    throw new ApiError(message, res.status, code);
+    throw parseErrorPayload(body, res.status);
   }
 
   return (await res.json()) as T;

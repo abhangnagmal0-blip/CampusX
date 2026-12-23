@@ -9,14 +9,18 @@ import { AppError } from '../../lib/errors';
 
 const COOKIE = 'cx_refresh';
 
+const cookieBaseOptions = () => ({
+  httpOnly: true,
+  secure: env.NODE_ENV === 'production', // HTTPS only in production
+  sameSite: 'lax' as const,
+  path: '/api/v1/auth',                  // sent only to auth endpoints
+});
+
 const meta = (req: Request): SessionMeta => ({ userAgent: req.get('user-agent') ?? undefined, ip: req.ip });
 
 function setRefreshCookie(res: Response, token: string) {
   res.cookie(COOKIE, token, {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production', // HTTPS only in production
-    sameSite: 'lax',
-    path: '/api/v1/auth',                  // sent only to auth endpoints
+    ...cookieBaseOptions(),
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 86_400_000,
   });
 }
@@ -60,7 +64,7 @@ export const refresh: RequestHandler = async (req, res) => {
 
 export const logout: RequestHandler = async (req, res) => {
   await service.logout(req.cookies?.[COOKIE]);
-  res.clearCookie(COOKIE, { path: '/api/v1/auth' });
+  res.clearCookie(COOKIE, cookieBaseOptions());
   res.json({ message: 'Signed out' });
 };
 

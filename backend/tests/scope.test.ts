@@ -95,4 +95,15 @@ describe('canManageOffering', () => {
     expect(await canManageOffering(await actorOf(t().admin), ids.offA)).toBe(true);
     expect(await canManageOffering(await actorOf(t().studentA), ids.offA)).toBe(false);
   });
+
+  it('blocks ADMIN, TEACHER, and HOD from managing inactive offerings', async () => {
+    await pool.query('UPDATE course_offerings SET is_active = false WHERE id = $1', [ids.offA]);
+    try {
+      expect(await canManageOffering(await actorOf(t().teacherA), ids.offA)).toBe(false);
+      expect(await canManageOffering(await actorOf(t().hod), ids.offA)).toBe(false);
+      expect(await canManageOffering(await actorOf(t().admin), ids.offA)).toBe(false);
+    } finally {
+      await pool.query('UPDATE course_offerings SET is_active = true WHERE id = $1', [ids.offA]);
+    }
+  });
 });

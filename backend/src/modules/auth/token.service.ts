@@ -11,16 +11,25 @@ export interface AccessClaims {
   mid: string; // membership id (which college the user is acting in)
 }
 
+const JWT_ISSUER = 'campusx-api';
+const JWT_AUDIENCE = 'campusx-web';
+
 export const signAccessToken = (userId: string, membershipId: string) =>
   jwt.sign({ mid: membershipId }, env.JWT_ACCESS_SECRET, {
     subject: userId,
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
     expiresIn: `${env.ACCESS_TOKEN_TTL_MIN}m`,
     algorithm: 'HS256',
   });
 
 export function verifyAccessToken(token: string): AccessClaims {
   try {
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      algorithms: ['HS256'],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
     if (typeof payload === 'string' || !payload.sub || typeof payload.mid !== 'string') {
       throw new Error('bad claims');
     }

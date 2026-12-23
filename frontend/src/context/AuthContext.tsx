@@ -4,6 +4,9 @@ import type { PublicUser, Role } from '../types/auth';
 
 type SessionMode = 'authenticated' | 'preview' | 'guest';
 
+export const ENABLE_PREVIEW =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_PREVIEW === 'true';
+
 interface AuthContextValue {
   user: PublicUser | null;
   activeRole: Role;
@@ -78,6 +81,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    api.setOnSessionExpired(() => {
+      setUser(null);
+      setMode('guest');
+    });
+    return () => {
+      api.setOnSessionExpired(null);
+    };
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
     (async () => {
       await refreshApiHealth();
@@ -144,6 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [mode]);
 
   const enterPreviewMode = useCallback((role: Role) => {
+    if (!ENABLE_PREVIEW) return;
     api.setAccessToken(null);
     setUser(DEMO_USERS[role]);
     setActiveRole(role);

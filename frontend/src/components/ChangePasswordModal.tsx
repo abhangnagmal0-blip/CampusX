@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { KeyRound, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { KeyRound, LogOut, X } from 'lucide-react';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -10,11 +10,20 @@ interface ChangePasswordModalProps {
 }
 
 export function ChangePasswordModal({ open, forced, onClose }: ChangePasswordModalProps) {
-  const { updatePassword } = useAuth();
+  const { updatePassword, signOut } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setError(null);
+      setLoading(false);
+    }
+  }, [open]);
 
   if (!open) return null;
 
@@ -28,7 +37,12 @@ export function ChangePasswordModal({ open, forced, onClose }: ChangePasswordMod
       setNewPassword('');
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to change password.');
+      if (err instanceof ApiError) {
+        const detailText = err.details?.map((d) => d.message).join(' • ');
+        setError(detailText ? `${err.message}: ${detailText}` : err.message);
+      } else {
+        setError('Unable to change password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -76,6 +90,7 @@ export function ChangePasswordModal({ open, forced, onClose }: ChangePasswordMod
             <input
               type="password"
               required
+              maxLength={128}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
@@ -88,6 +103,7 @@ export function ChangePasswordModal({ open, forced, onClose }: ChangePasswordMod
             <input
               type="password"
               minLength={8}
+              maxLength={128}
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -95,8 +111,17 @@ export function ChangePasswordModal({ open, forced, onClose }: ChangePasswordMod
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            {!forced && (
+          <div className="flex items-center justify-between gap-2 pt-2">
+            {forced ? (
+              <button
+                type="button"
+                onClick={signOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={onClose}

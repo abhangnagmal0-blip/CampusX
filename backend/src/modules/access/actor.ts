@@ -11,5 +11,6 @@ export interface Actor {
   roles: Role[];
   isActive: boolean;
   membershipStatus: string;
+  institutionStatus: string;
   mustChangePassword: boolean;
 }

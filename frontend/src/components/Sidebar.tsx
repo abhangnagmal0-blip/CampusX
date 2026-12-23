@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import type { NavItemConfig, NavSectionConfig } from '../data/stage3MockData';
 import type { PublicUser, Role } from '../types/auth';
+import { ENABLE_PREVIEW } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
 
 interface SidebarProps {
@@ -292,13 +293,13 @@ export function Sidebar({
               </div>
             </div>
 
-            {(mode === 'preview' || user.roles.length > 1) && (
+            {((mode === 'preview' && ENABLE_PREVIEW) || user.roles.length > 1) && (
               <div className="border-b border-slate-100 py-2">
                 <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  {mode === 'preview' ? 'Preview Role Workspace' : 'Switch Active Role'}
+                  {mode === 'preview' && ENABLE_PREVIEW ? 'Preview Role Workspace' : 'Switch Active Role'}
                 </div>
                 <div className="grid grid-cols-2 gap-1">
-                  {(mode === 'preview' ? ALL_ROLES : user.roles).map((role) => (
+                  {(mode === 'preview' && ENABLE_PREVIEW ? ALL_ROLES : user.roles).map((role) => (
                     <button
                       key={role}
                       type="button"

@@ -18,7 +18,7 @@ npm run setup                        # applies all migrations, then the seed dat
 npm run test:db                      # proves the database rules reject bad data
 ```
 
-Expected result: 10 migrations applied and 8 `PASS` lines from the test.
+Expected result: 13 migrations applied and 17 `PASS` lines from the test.
 Mailpit (fake inbox for OTP emails, used from stage 2) opens at http://localhost:8025.
 To inspect the data: `docker exec -it campusx-postgres psql -U campusx -d campusx`.
 To wipe and rebuild in development: `npm run reset` then `npm run setup`.
@@ -47,6 +47,9 @@ Never edit an applied migration; add a new numbered file (the runner refuses edi
 | 008 | OTP codes, refresh sessions |
 | 009 | audit log, correction approvals, import batches |
 | 010 | student profile achievements with verification status |
+| 011 | performance indexes, locked_at column, non-negative checks, max_marks reduction guard, initial RLS |
+| 012 | `security_invoker = true` views (`v_attendance_summary`, `v_events`) |
+| 013 | security & integrity hardening: pinned search_path, safe UUID helper, composite outbox FK, OTP redaction flag, locked-record & offering-membership guards, append-only audit_logs, security_invoker views, RLS on remaining 5 tenant tables |
 
 ## How your requirements map to the schema
 
@@ -64,7 +67,7 @@ Never edit an applied migration; add a new numbered file (the runner refuses edi
 2. Seed data is a placeholder: college "Demo College", divisions A and B, term dates. Replace before a pilot.
 3. Marks lock on the teacher's or HOD's action; the exact rule is built in stage 6.
 4. The internal total formula is NOT in the schema yet, because it has not been specified.
-5. PostgreSQL row-level security (the PDF's second defence layer) is planned for stage 10, after the backend exists.
+5. PostgreSQL row-level security (RLS) policies cover all 35 tenant-related tables (011 + 013) and `v_attendance_summary` / `v_events` use `security_invoker = true`. To enforce RLS strictly at runtime (non-owner role), run `database/scripts/setup_app_role.sql` manually and set `DATABASE_APP_URL` in `.env`.
 
 ## Stage 2: backend authentication
 See `backend/README.md`. Short version (after the Stage 1 steps above):

@@ -3,7 +3,8 @@
 import { Pool, PoolClient } from 'pg';
 import { env } from './env';
 
-export const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+// Use least-privilege DATABASE_APP_URL when configured; fall back to DATABASE_URL in dev.
+export const pool = new Pool({ connectionString: env.DATABASE_APP_URL ?? env.DATABASE_URL, max: 10 });
 
 // Either the pool (single query) or a client inside a transaction. Repositories accept both,
 // so the same function works standalone or as part of a larger transaction.
@@ -23,4 +24,16 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
   } finally {
     client.release();
   }
+}
+
+// Runs fn inside a tenant-scoped transaction so PostgreSQL RLS policies see app.current_institution_id.
+// set_config(..., true) is local to the transaction, so pooled connections can never leak tenant context.
+export async function withTenantTransaction<T>(
+  institutionId: string,
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  return withTransaction(async (client) => {
+    await client.query(`SELECT set_config('app.current_institution_id', $1, true)`, [institutionId]);
+    return fn(client);
+  });
 }

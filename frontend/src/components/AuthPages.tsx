@@ -12,11 +12,19 @@ import {
 } from 'lucide-react';
 import * as api from '../lib/api';
 import { ApiError } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
+import { ENABLE_PREVIEW, useAuth } from '../context/AuthContext';
 import type { Role } from '../types/auth';
 import { BrandLogo } from './BrandLogo';
 
 type AuthScreen = 'login' | 'otp' | 'forgot' | 'invite';
+
+function formatApiError(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    const detailText = err.details?.map((d) => d.message).join(' • ');
+    return detailText ? `${err.message}: ${detailText}` : err.message;
+  }
+  return fallback;
+}
 
 export function AuthPages() {
   const {
@@ -29,8 +37,10 @@ export function AuthPages() {
   } = useAuth();
 
   const [screen, setScreen] = useState<AuthScreen>('login');
-  const [email, setEmail] = useState('student@campusx.local');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'student@campusx.local' : '');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [invitePassword, setInvitePassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -49,12 +59,15 @@ export function AuthPages() {
     resetMessages();
     setLoading(true);
     try {
-      await signInWithPassword(email, password);
+      await signInWithPassword(email, loginPassword);
     } catch (err) {
       setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Unable to reach Stage 2 backend API at http://localhost:4000.',
+        formatApiError(
+          err,
+          import.meta.env.DEV
+            ? 'Unable to reach backend API at http://localhost:4000.'
+            : 'Unable to reach the CampusX server.',
+        ),
       );
     } finally {
       setLoading(false);
@@ -67,9 +80,13 @@ export function AuthPages() {
     try {
       const res = await api.requestLoginOtp(email);
       setOtpSent(true);
-      setInfo(`${res.message} (Check Mailpit at http://localhost:8025 in dev.)`);
+      setInfo(
+        import.meta.env.DEV
+          ? `${res.message} (Check Mailpit at http://localhost:8025 in dev.)`
+          : res.message,
+      );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to send OTP.');
+      setError(formatApiError(err, 'Unable to send OTP.'));
     } finally {
       setLoading(false);
     }
@@ -82,7 +99,7 @@ export function AuthPages() {
     try {
       await signInWithOtp(email, code);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'OTP verification failed.');
+      setError(formatApiError(err, 'OTP verification failed.'));
     } finally {
       setLoading(false);
     }
@@ -95,9 +112,13 @@ export function AuthPages() {
     try {
       const res = await api.forgotPassword(email);
       setResetSent(true);
-      setInfo(`${res.message} (Check Mailpit at http://localhost:8025 in dev.)`);
+      setInfo(
+        import.meta.env.DEV
+          ? `${res.message} (Check Mailpit at http://localhost:8025 in dev.)`
+          : res.message,
+      );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to send reset code.');
+      setError(formatApiError(err, 'Unable to send reset code.'));
     } finally {
       setLoading(false);
     }
@@ -108,14 +129,14 @@ export function AuthPages() {
     resetMessages();
     setLoading(true);
     try {
-      const res = await api.resetPassword(email, code, password);
+      const res = await api.resetPassword(email, code, resetNewPassword);
       setInfo(res.message);
       setResetSent(false);
       setCode('');
-      setPassword('');
+      setResetNewPassword('');
       setScreen('login');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Password reset failed.');
+      setError(formatApiError(err, 'Password reset failed.'));
     } finally {
       setLoading(false);
     }
@@ -126,9 +147,9 @@ export function AuthPages() {
     resetMessages();
     setLoading(true);
     try {
-      await activateInvite(email, code, password);
+      await activateInvite(email, code, invitePassword);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Invite activation failed.');
+      setError(formatApiError(err, 'Invite activation failed.'));
     } finally {
       setLoading(false);
     }
@@ -173,36 +194,38 @@ export function AuthPages() {
             </p>
           </div>
 
-          {/* Instant UI Preview Launcher (clearly separated from real backend login) */}
-          <div className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
-                Instant UI Design Preview
-              </span>
-              <span className="rounded bg-violet-500/80 px-1.5 py-0.5 text-[10px] font-bold">
-                No DB needed
-              </span>
+          {/* Instant UI Preview Launcher (development / explicitly enabled only) */}
+          {ENABLE_PREVIEW && (
+            <div className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
+                  Instant UI Design Preview
+                </span>
+                <span className="rounded bg-violet-500/80 px-1.5 py-0.5 text-[10px] font-bold">
+                  No DB needed
+                </span>
+              </div>
+              <p className="mt-1 text-[11.5px] text-blue-100/80">
+                Explore the dashboard shell for each role using sample Stage 3 data:
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {roles.map((r) => (
+                  <button
+                    key={r.role}
+                    type="button"
+                    onClick={() => enterPreviewMode(r.role)}
+                    className="group rounded-xl border border-white/15 bg-white/10 p-2.5 text-left transition-all hover:bg-white hover:text-slate-900"
+                  >
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span>{r.title}</span>
+                      <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    </div>
+                    <div className="mt-0.5 text-[10.5px] opacity-75">{r.desc}</div>
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="mt-1 text-[11.5px] text-blue-100/80">
-              Explore the dashboard shell for each role using sample Stage 3 data:
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {roles.map((r) => (
-                <button
-                  key={r.role}
-                  type="button"
-                  onClick={() => enterPreviewMode(r.role)}
-                  className="group rounded-xl border border-white/15 bg-white/10 p-2.5 text-left transition-all hover:bg-white hover:text-slate-900"
-                >
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span>{r.title}</span>
-                    <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:opacity-100" />
-                  </div>
-                  <div className="mt-0.5 text-[10.5px] opacity-75">{r.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Right Form Panel */}
@@ -231,9 +254,13 @@ export function AuthPages() {
                   }`}
                 />
                 {apiOnline === true
-                  ? 'API Connected (:4000)'
+                  ? import.meta.env.DEV
+                    ? 'API Connected (:4000)'
+                    : 'API Connected'
                   : apiOnline === false
-                    ? 'API Offline (Preview Ready)'
+                    ? ENABLE_PREVIEW
+                      ? 'API Offline (Preview Ready)'
+                      : 'API Unavailable'
                     : 'Checking API...'}
               </button>
             </div>
@@ -316,8 +343,9 @@ export function AuthPages() {
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      maxLength={128}
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="Enter your password"
                       className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-11 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                     />
@@ -340,32 +368,34 @@ export function AuthPages() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
-                {/* Demo credential quick-fill pills */}
-                <div className="pt-2">
-                  <div className="mb-1.5 text-[11px] font-medium text-slate-400">
-                    Demo seed accounts (when backend + seed:demo are running):
+                {/* Dev-only demo email quick-fill (passwords are never bundled into the frontend) */}
+                {import.meta.env.DEV && (
+                  <div className="pt-2">
+                    <div className="mb-1.5 text-[11px] font-medium text-slate-400">
+                      Dev seed emails (enter password from backend seed / .env):
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { label: 'Student', email: 'student@campusx.local' },
+                        { label: 'Teacher', email: 'teacher@campusx.local' },
+                        { label: 'HOD', email: 'hod@campusx.local' },
+                        { label: 'Admin', email: 'admin@campusx.local' },
+                      ].map((d) => (
+                        <button
+                          key={d.label}
+                          type="button"
+                          onClick={() => {
+                            setEmail(d.email);
+                            setLoginPassword('');
+                          }}
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                        >
+                          Use {d.label} Email
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { label: 'Student', email: 'student@campusx.local', pw: 'Demo@12345' },
-                      { label: 'Teacher', email: 'teacher@campusx.local', pw: 'Demo@12345' },
-                      { label: 'HOD', email: 'hod@campusx.local', pw: 'Demo@12345' },
-                      { label: 'Admin', email: 'admin@campusx.local', pw: 'ChangeMe!12345' },
-                    ].map((d) => (
-                      <button
-                        key={d.label}
-                        type="button"
-                        onClick={() => {
-                          setEmail(d.email);
-                          setPassword(d.pw);
-                        }}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                      >
-                        Fill {d.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                )}
               </form>
             )}
 
@@ -466,9 +496,10 @@ export function AuthPages() {
                       <input
                         type="password"
                         minLength={8}
+                        maxLength={128}
                         required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        value={resetNewPassword}
+                        onChange={(e) => setResetNewPassword(e.target.value)}
                         className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
                       />
                     </div>
@@ -525,9 +556,10 @@ export function AuthPages() {
                   <input
                     type="password"
                     minLength={8}
+                    maxLength={128}
                     required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={invitePassword}
+                    onChange={(e) => setInvitePassword(e.target.value)}
                     className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
                   />
                 </div>

@@ -57,7 +57,23 @@ export async function ageOtps(email: string) {
 export async function cleanup() {
   const M = `(SELECT m.id FROM institution_memberships m JOIN users u ON u.id = m.user_id WHERE u.email LIKE '${LIKE}')`;
   const SP = `(SELECT id FROM student_profiles WHERE membership_id IN ${M})`;
-  await pool.query(`DELETE FROM audit_logs WHERE actor_membership_id IN ${M}`);
+
+  // audit_logs is append-only (protected by trg_audit_logs_immutable). Only test cleanup
+  // running as the schema owner temporarily disables the trigger inside a transaction.
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('ALTER TABLE audit_logs DISABLE TRIGGER trg_audit_logs_immutable');
+    await client.query(`DELETE FROM audit_logs WHERE actor_membership_id IN ${M}`);
+    await client.query('ALTER TABLE audit_logs ENABLE TRIGGER trg_audit_logs_immutable');
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+
   await pool.query(`DELETE FROM course_offering_students WHERE enrollment_id IN (SELECT id FROM student_enrollments WHERE student_profile_id IN ${SP})`);
   await pool.query(`DELETE FROM course_offerings WHERE faculty_membership_id IN ${M}`);
   await pool.query(`DELETE FROM subjects WHERE code LIKE 'TST-%'`);

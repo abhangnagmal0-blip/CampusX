@@ -14,6 +14,9 @@ const make = (max: number, windowMinutes: number) =>
       res.status(429).json({ error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts. Please wait and try again.' } }),
   });
 
-export const loginLimiter = make(10, 15);   // password logins
-export const otpRequestLimiter = make(5, 15); // asking for a code (sends an email)
-export const otpVerifyLimiter = make(15, 15); // submitting a code
+export const loginLimiter = make(10, 15);          // password logins
+export const otpRequestLimiter = make(5, 15);      // asking for a code (sends an email)
+export const otpVerifyLimiter = make(15, 15);      // submitting a code
+export const refreshLimiter = make(60, 15);        // session refresh
+export const logoutLimiter = make(30, 15);         // logout
+export const changePasswordLimiter = make(10, 15); // authenticated password changes

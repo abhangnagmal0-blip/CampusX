@@ -42,6 +42,19 @@ function WorkspaceShell() {
     return <AuthPages />;
   }
 
+  // Enforce mandatory password change before rendering any workspace UI.
+  if (mode === 'authenticated' && user.mustChangePassword) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
+        <ChangePasswordModal
+          open={true}
+          forced={true}
+          onClose={() => {}}
+        />
+      </div>
+    );
+  }
+
   const data = ROLE_DASHBOARD_DATA[activeRole];
   const firstName = user.fullName.split(' ')[0] || user.fullName;
 
@@ -124,9 +137,13 @@ function WorkspaceShell() {
 
               {/* Subtle mode indicator + sidebar toggle helper */}
               <div className="flex items-center gap-2">
-                {mode === 'preview' && (
+                {mode === 'preview' ? (
                   <span className="rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1 text-[11px] font-semibold text-blue-700">
                     {activeRole} • Interactive Preview
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-amber-200 bg-amber-50/90 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                    Auth live • Academic views use sample data
                   </span>
                 )}
               </div>
@@ -159,10 +176,10 @@ function WorkspaceShell() {
       {/* Bottom-right Chatbot Toast + FAB */}
       <ChatbotWidget role={activeRole} />
 
-      {/* Forced or Voluntary Password Change Modal */}
+      {/* Voluntary Password Change Modal */}
       <ChangePasswordModal
-        open={changePwOpen || (mode === 'authenticated' && user.mustChangePassword)}
-        forced={mode === 'authenticated' && user.mustChangePassword}
+        open={changePwOpen}
+        forced={false}
         onClose={() => setChangePwOpen(false)}
       />
     </div>

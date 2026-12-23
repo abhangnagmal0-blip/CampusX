@@ -206,4 +206,68 @@ describe('RBAC and access tokens', () => {
     expect(blocked.body.error.code).toBe('PASSWORD_CHANGE_REQUIRED');
     expect((await request(app).get(`${api}/me`).set('Authorization', t)).status).toBe(200);
   });
+
+  it('rejects suspended institutions on login, refresh, and existing access tokens', async () => {
+    const inst = (await pool.query(`SELECT id FROM institutions WHERE code = 'DEMO'`)).rows[0].id;
+    const u = await createUser({ role: 'ADMIN' });
+    const login = await request(app).post(`${api}/login`).send({ email: u.email, password: PASSWORD });
+    expect(login.status).toBe(200);
+    const cookie = cookieOf(login);
+    const token = login.body.accessToken;
+
+    await pool.query(`UPDATE institutions SET status = 'SUSPENDED' WHERE id = $1`, [inst]);
+    try {
+      expect((await request(app).post(`${api}/login`).send({ email: u.email, password: PASSWORD })).status).toBe(401);
+      expect((await request(app).post(`${api}/refresh`).set('Cookie', cookie)).status).toBe(401);
+      expect((await request(app).get(`${api}/me`).set('Authorization', `Bearer ${token}`)).status).toBe(401);
+    } finally {
+      await pool.query(`UPDATE institutions SET status = 'ACTIVE' WHERE id = $1`, [inst]);
+    }
+  });
+
+  it('rejects reusing the same password on change-password', async () => {
+    const u = await createUser();
+    const login = await request(app).post(`${api}/login`).send({ email: u.email, password: PASSWORD });
+    const res = await request(app).post(`${api}/change-password`)
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .send({ currentPassword: PASSWORD, newPassword: PASSWORD });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects cross-origin refresh requests and writes audit logs on OTP login and token reuse', async () => {
+    const u = await createUser();
+    await request(app).post(`${api}/otp/request`).send({ email: u.email }).expect(200);
+    const code = await latestOtp(u.email);
+    const otpRes = await request(app).post(`${api}/otp/verify`).send({ email: u.email, code });
+    expect(otpRes.status).toBe(200);
+    const c1 = cookieOf(otpRes);
+
+    const badOrigin = await request(app).post(`${api}/refresh`).set('Origin', 'https://evil.example').set('Cookie', c1);
+    expect(badOrigin.status).toBe(403);
+
+    await request(app).post(`${api}/refresh`).set('Cookie', c1).expect(200);
+    await request(app).post(`${api}/refresh`).set('Cookie', c1).expect(401);
+
+    const audits = await pool.query(
+      `SELECT action FROM audit_logs WHERE actor_membership_id = $1`,
+      [u.membershipId],
+    );
+    const actions = audits.rows.map((r) => r.action);
+    expect(actions).toContain('LOGIN_OTP');
+    expect(actions).toContain('REFRESH_REUSE_DETECTED');
+  });
+
+  it('rejects JWTs with wrong issuer or audience', async () => {
+    const jwt = (await import('jsonwebtoken')).default;
+    const { env } = await import('../src/config/env');
+    const u = await createUser({ role: 'STUDENT' });
+    const forged = jwt.sign({ mid: u.membershipId }, env.JWT_ACCESS_SECRET, {
+      subject: u.userId,
+      issuer: 'wrong-issuer',
+      audience: 'wrong-audience',
+      expiresIn: '5m',
+      algorithm: 'HS256',
+    });
+    expect((await request(app).get(`${api}/me`).set('Authorization', `Bearer ${forged}`)).status).toBe(401);
+  });
 });

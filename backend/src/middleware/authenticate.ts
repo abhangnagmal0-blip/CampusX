@@ -14,7 +14,7 @@ function makeAuthenticator(allowPendingPasswordChange: boolean): RequestHandler 
 
     const claims = verifyAccessToken(header.slice(7));
     const actor = await getActor(pool, claims.mid, claims.sub);
-    if (!actor || !actor.isActive || actor.membershipStatus !== 'ACTIVE') {
+    if (!actor || !actor.isActive || actor.membershipStatus !== 'ACTIVE' || actor.institutionStatus !== 'ACTIVE') {
       throw AppError.unauthorized('Account is not active');
     }
     // Accounts flagged "must change password" can only reach the change-password endpoints.

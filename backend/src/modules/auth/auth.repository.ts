@@ -14,6 +14,7 @@ export interface UserRow {
   membership_id: string | null;
   institution_id: string | null;
   membership_status: string | null;
+  institution_status: string | null;
 }
 
 // A user plus their main membership. A user could belong to several colleges in future;
@@ -21,12 +22,15 @@ export interface UserRow {
 const USER_SELECT = `
   SELECT u.id, u.email, u.full_name, u.password_hash, u.is_active, u.must_change_password,
          u.email_verified_at,
-         m.id AS membership_id, m.institution_id, m.status AS membership_status
+         m.id AS membership_id, m.institution_id, m.status AS membership_status,
+         m.institution_status
   FROM users u
   LEFT JOIN LATERAL (
-    SELECT id, institution_id, status FROM institution_memberships
-    WHERE user_id = u.id
-    ORDER BY (status = 'ACTIVE') DESC, created_at ASC
+    SELECT im.id, im.institution_id, im.status, i.status AS institution_status
+    FROM institution_memberships im
+    JOIN institutions i ON i.id = im.institution_id
+    WHERE im.user_id = u.id
+    ORDER BY (im.status = 'ACTIVE' AND i.status = 'ACTIVE') DESC, (im.status = 'ACTIVE') DESC, im.created_at ASC
     LIMIT 1
   ) m ON true`;
 
@@ -45,13 +49,15 @@ export async function getActor(db: Db, membershipId: string, userId: string): Pr
   const r = await db.query(
     `SELECT u.id AS user_id, u.email, u.full_name, u.is_active, u.must_change_password,
             m.id AS membership_id, m.institution_id, m.status AS membership_status,
+            i.status AS institution_status,
             COALESCE(array_agg(ro.code) FILTER (WHERE ro.code IS NOT NULL), '{}') AS roles
      FROM institution_memberships m
+     JOIN institutions i ON i.id = m.institution_id
      JOIN users u ON u.id = m.user_id
      LEFT JOIN membership_roles mr ON mr.membership_id = m.id
      LEFT JOIN roles ro ON ro.id = mr.role_id
      WHERE m.id = $1 AND u.id = $2
-     GROUP BY u.id, m.id`,
+     GROUP BY u.id, m.id, i.status`,
     [membershipId, userId],
   );
   const row = r.rows[0];
@@ -65,6 +71,7 @@ export async function getActor(db: Db, membershipId: string, userId: string): Pr
     roles: row.roles as Role[],
     isActive: row.is_active,
     membershipStatus: row.membership_status,
+    institutionStatus: row.institution_status,
     mustChangePassword: row.must_change_password,
   };
 }
@@ -91,6 +98,10 @@ export async function activateMembership(db: Db, membershipId: string) {
 export type OtpPurpose = 'LOGIN' | 'PASSWORD_RESET' | 'EMAIL_VERIFY' | 'INVITE';
 
 export interface OtpRow { id: string; code_hash: string; attempts: number }
+
+export async function lockUserRow(db: Db, userId: string) {
+  await db.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
+}
 
 export async function latestOtpCreatedAt(db: Db, userId: string, purpose: OtpPurpose): Promise<Date | null> {
   const r = await db.query(
@@ -147,6 +158,14 @@ export async function insertSession(
 export async function findSessionByHash(db: Db, tokenHash: string): Promise<SessionRow | null> {
   const r = await db.query(
     'SELECT id, user_id, expires_at, revoked_at FROM refresh_sessions WHERE token_hash = $1',
+    [tokenHash],
+  );
+  return r.rows[0] ?? null;
+}
+
+export async function lockSessionByHash(db: Db, tokenHash: string): Promise<SessionRow | null> {
+  const r = await db.query(
+    'SELECT id, user_id, expires_at, revoked_at FROM refresh_sessions WHERE token_hash = $1 FOR UPDATE',
     [tokenHash],
   );
   return r.rows[0] ?? null;
