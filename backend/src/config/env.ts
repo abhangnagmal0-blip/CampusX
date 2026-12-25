@@ -20,10 +20,22 @@ const schema = z.object({
   OTP_RESEND_SECONDS: z.coerce.number().default(60),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default('CampusX <no-reply@campusx.local>'),
   DEFAULT_INSTITUTION_CODE: z.string().default('DEMO'),
+  FILE_SIGNING_SECRET: z.string().min(32).optional(),
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_DIR: z.string().default(path.resolve(__dirname, '../../../uploads')),
+  S3_ENDPOINT: z.string().optional(),
+  S3_BUCKET: z.string().optional(),
+  S3_REGION: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
   SEED_ADMIN_EMAIL: z.string().optional(),
   SEED_ADMIN_NAME: z.string().default('College Admin'),
   SEED_ADMIN_PASSWORD: z.string().optional(),

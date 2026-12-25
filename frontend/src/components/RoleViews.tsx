@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -87,7 +87,7 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
   // Events & Notices filter
   const [noticeFilter, setNoticeFilter] = useState<'ALL' | 'URGENT' | 'EVENT' | 'NOTICE'>('ALL');
 
-  // HOD Correction Approvals state
+  // HOD Correction Approvals state (live when authenticated, mock in preview mode)
   const [approvals, setApprovals] = useState([
     {
       id: 'c1',
@@ -106,10 +106,82 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
       status: 'PENDING' as 'PENDING' | 'APPROVED' | 'REJECTED',
     },
   ]);
+  const [liveAuditLogs, setLiveAuditLogs] = useState<api.AuditLogItem[]>([]);
+  const [liveSyncMsg, setLiveSyncMsg] = useState<string | null>(null);
 
   // Teacher / Student correction query
   const [queryText, setQueryText] = useState('');
+  const [queryEntityType, setQueryEntityType] = useState<'ATTENDANCE_SESSION' | 'MARK'>('MARK');
   const [querySent, setQuerySent] = useState(false);
+
+  useEffect(() => {
+    if (mode !== 'authenticated' || viewId !== 'approvals') return;
+    if (role !== 'HOD' && role !== 'ADMIN') return;
+    let active = true;
+    (async () => {
+      try {
+        const [corr, logs] = await Promise.all([api.listCorrections(), api.listAuditLogs(8)]);
+        if (!active) return;
+        setApprovals(
+          corr.items.map((c) => ({
+            id: c.id,
+            title: `${c.entity_type} (${c.entity_id.slice(0, 8)})`,
+            requester: c.requested_by_name ?? 'Faculty',
+            change: JSON.stringify(c.proposed_data),
+            reason: c.reason,
+            status: c.status,
+          })),
+        );
+        setLiveAuditLogs(logs.items);
+        setLiveSyncMsg('Connected to PostgreSQL');
+      } catch (err) {
+        if (!active) return;
+        setLiveSyncMsg(err instanceof ApiError ? err.message : 'Could not load live approvals');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [mode, role, viewId]);
+
+  const handleDecision = async (id: string, decision: 'APPROVED' | 'REJECTED') => {
+    if (mode === 'authenticated' && (role === 'HOD' || role === 'ADMIN')) {
+      try {
+        await api.decideCorrection(id, decision);
+        setApprovals((prev) => prev.map((a) => (a.id === id ? { ...a, status: decision } : a)));
+        const logs = await api.listAuditLogs(8);
+        setLiveAuditLogs(logs.items);
+        setLiveSyncMsg(`Saved ${decision} to DB & audit_logs`);
+      } catch (err) {
+        setLiveSyncMsg(err instanceof ApiError ? err.message : 'Failed to save decision');
+      }
+      return;
+    }
+    setApprovals((prev) => prev.map((a) => (a.id === id ? { ...a, status: decision } : a)));
+  };
+
+  const handleSubmitQuery = async () => {
+    const trimmed = queryText.trim();
+    if (!trimmed) return;
+    if (mode === 'authenticated' && (role === 'TEACHER' || role === 'HOD' || role === 'ADMIN')) {
+      try {
+        await api.createCorrection({
+          entityType: queryEntityType,
+          entityId: '00000000-0000-0000-0000-000000000001',
+          proposedData: { note: trimmed },
+          reason: trimmed.length >= 5 ? trimmed : `${trimmed} (correction)`,
+        });
+        setQuerySent(true);
+        setQueryText('');
+        setLiveSyncMsg('Saved to correction_requests & audit_logs');
+      } catch (err) {
+        setLiveSyncMsg(err instanceof ApiError ? err.message : 'Failed to submit request');
+      }
+      return;
+    }
+    setQuerySent(true);
+    setQueryText('');
+  };
 
   // Admin user directory filter
   const [userRoleFilter, setUserRoleFilter] = useState<'ALL' | 'STUDENT' | 'TEACHER' | 'HOD'>('ALL');
@@ -841,66 +913,90 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* HOD Correction Approvals */}
       {viewId === 'approvals' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              AUDITED WORKFLOW • LOCKED RECORD CHANGES
-            </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">
-              Pending HOD Correction Approvals
-            </h3>
-          </div>
-          <div className="divide-y divide-slate-100 px-6">
-            {approvals.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div>
-                  <div className="text-sm font-bold text-slate-900">{item.title}</div>
-                  <div className="text-xs text-slate-500">
-                    {item.requester} • <span className="font-semibold text-violet-700">{item.change}</span>
-                  </div>
-                  <div className="mt-1 text-xs text-slate-500">{item.reason}</div>
+        <div className="space-y-4">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+            <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-5">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  AUDITED WORKFLOW • LOCKED RECORD CHANGES
                 </div>
-                <div className="flex items-center gap-2">
-                  {item.status === 'PENDING' ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setApprovals((prev) =>
-                            prev.map((a) => (a.id === item.id ? { ...a, status: 'APPROVED' } : a)),
-                          )
-                        }
-                        className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setApprovals((prev) =>
-                            prev.map((a) => (a.id === item.id ? { ...a, status: 'REJECTED' } : a)),
-                          )
-                        }
-                        className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  ) : (
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        item.status === 'APPROVED'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                  )}
-                </div>
+                <h3 className="mt-1 text-lg font-bold text-slate-900">
+                  Pending HOD Correction Approvals
+                </h3>
               </div>
-            ))}
+              {liveSyncMsg && (
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                  {liveSyncMsg}
+                </span>
+              )}
+            </div>
+            <div className="divide-y divide-slate-100 px-6">
+              {approvals.length === 0 && (
+                <div className="py-6 text-center text-xs text-slate-500">
+                  No correction requests yet.
+                </div>
+              )}
+              {approvals.map((item) => (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+                  <div>
+                    <div className="text-sm font-bold text-slate-900">{item.title}</div>
+                    <div className="text-xs text-slate-500">
+                      {item.requester} • <span className="font-semibold text-violet-700">{item.change}</span>
+                    </div>
+                    <div className="mt-1 text-xs text-slate-500">{item.reason}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {item.status === 'PENDING' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleDecision(item.id, 'APPROVED')}
+                          className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDecision(item.id, 'REJECTED')}
+                          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    ) : (
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          item.status === 'APPROVED'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+
+          {liveAuditLogs.length > 0 && (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+              <div className="border-b border-slate-100 px-6 py-4">
+                <h4 className="text-sm font-bold text-slate-900">Recent Audit Logs (Live DB)</h4>
+              </div>
+              <div className="divide-y divide-slate-100 px-6">
+                {liveAuditLogs.map((log) => (
+                  <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                    <span className="font-semibold text-slate-800">{log.action}</span>
+                    <span className="text-slate-500">
+                      {log.actor_name ?? 'System'} • {new Date(log.created_at).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -916,6 +1012,24 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             </h3>
           </div>
           <div className="space-y-4 p-6">
+            {role === 'TEACHER' && (
+              <div className="flex gap-2">
+                {(['MARK', 'ATTENDANCE_SESSION'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setQueryEntityType(t)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
+                      queryEntityType === t
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {t === 'MARK' ? 'CIE Mark' : 'Attendance Session'}
+                  </button>
+                ))}
+              </div>
+            )}
             <textarea
               rows={3}
               value={queryText}
@@ -932,15 +1046,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             />
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-500">
-                {querySent ? 'Request logged for review ✓' : 'All changes are recorded in audit_logs.'}
+                {querySent
+                  ? liveSyncMsg ?? 'Request logged for review ✓'
+                  : 'All changes are recorded in audit_logs.'}
               </span>
               <button
                 type="button"
                 disabled={!queryText.trim()}
-                onClick={() => {
-                  setQuerySent(true);
-                  setQueryText('');
-                }}
+                onClick={handleSubmitQuery}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />

@@ -199,3 +199,58 @@ export async function logout(): Promise<void> {
 export async function adminPing(): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>('/api/v1/admin/ping', { method: 'GET' });
 }
+
+export interface CorrectionItem {
+  id: string;
+  entity_type: 'ATTENDANCE_SESSION' | 'MARK';
+  entity_id: string;
+  proposed_data: Record<string, unknown>;
+  reason: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  decision_note?: string | null;
+  created_at: string;
+  decided_at?: string | null;
+  requested_by_name?: string;
+  decided_by_name?: string | null;
+}
+
+export async function listCorrections(): Promise<{ items: CorrectionItem[] }> {
+  return request<{ items: CorrectionItem[] }>('/api/v1/corrections', { method: 'GET' });
+}
+
+export async function createCorrection(payload: {
+  entityType: 'ATTENDANCE_SESSION' | 'MARK';
+  entityId: string;
+  proposedData: Record<string, unknown>;
+  reason: string;
+}): Promise<{ item: CorrectionItem }> {
+  return request<{ item: CorrectionItem }>('/api/v1/corrections', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function decideCorrection(
+  id: string,
+  decision: 'APPROVED' | 'REJECTED',
+  decisionNote?: string,
+): Promise<{ item: CorrectionItem }> {
+  return request<{ item: CorrectionItem }>(`/api/v1/corrections/${id}/decision`, {
+    method: 'POST',
+    body: JSON.stringify({ decision, decisionNote }),
+  });
+}
+
+export interface AuditLogItem {
+  id: string;
+  action: string;
+  entity_type: string;
+  entity_id?: string | null;
+  created_at: string;
+  actor_name?: string | null;
+  actor_email?: string | null;
+}
+
+export async function listAuditLogs(limit = 20): Promise<{ items: AuditLogItem[] }> {
+  return request<{ items: AuditLogItem[] }>(`/api/v1/audit-logs?limit=${limit}`, { method: 'GET' });
+}

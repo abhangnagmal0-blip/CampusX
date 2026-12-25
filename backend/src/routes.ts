@@ -5,6 +5,9 @@ import { pool } from './config/db';
 import { authenticate } from './middleware/authenticate';
 import { requireRole } from './middleware/authorize';
 import { authRouter } from './modules/auth/auth.routes';
+import { correctionsRouter } from './modules/corrections/corrections.routes';
+import { auditRouter } from './modules/audit/audit.routes';
+import { storageRouter } from './modules/storage/storage.routes';
 
 export const apiRouter = Router();
 
@@ -15,6 +18,9 @@ apiRouter.get('/health', async (_req, res) => {
 });
 
 apiRouter.use('/v1/auth', authRouter);
+apiRouter.use('/v1/corrections', correctionsRouter);
+apiRouter.use('/v1/audit-logs', auditRouter);
+apiRouter.use('/v1/files', storageRouter);
 
 // Placeholder that proves RBAC works end to end; replaced by real admin routes in stage 4.
 apiRouter.get('/v1/admin/ping', authenticate, requireRole('ADMIN'), (_req, res) => {

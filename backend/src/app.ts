@@ -15,6 +15,7 @@ export function createApp() {
 
   app.use(helmet());                                              // secure HTTP headers
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true })); // only our frontend may call the API
+  app.use('/api/v1/files', express.json({ limit: '15mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
