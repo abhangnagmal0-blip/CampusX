@@ -24,3 +24,15 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
     client.release();
   }
 }
+
+// Runs fn inside a tenant-scoped transaction so PostgreSQL Row-Level Security (RLS)
+// strictly isolates queries to institutionId (safe with connection pooling via set_config local=true).
+export async function withTenantTransaction<T>(
+  institutionId: string,
+  fn: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  return withTransaction(async (client) => {
+    await client.query("SELECT set_config('app.current_institution_id', $1, true)", [institutionId]);
+    return fn(client);
+  });
+}

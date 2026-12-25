@@ -19,7 +19,7 @@ BEGIN
   INSERT INTO institution_memberships(institution_id,user_id) VALUES (inst,u1) RETURNING id INTO m_teacher;
   INSERT INTO institution_memberships(institution_id,user_id) VALUES (inst,u2) RETURNING id INTO m_student;
   INSERT INTO student_profiles(institution_id,membership_id,admission_no) VALUES (inst,m_student,'A001') RETURNING id INTO sp;
-  INSERT INTO student_enrollments(institution_id,student_profile_id,class_section_id,roll_number) VALUES (inst,sp,sec,'1') RETURNING id INTO enr;
+  INSERT INTO student_enrollments(institution_id,student_profile_id,class_section_id,roll_number) VALUES (inst,sp,sec,'SMOKE-1') RETURNING id INTO enr;
   INSERT INTO subjects(institution_id,department_id,code,name) VALUES (inst,dept,'DBMS','Database Systems') RETURNING id INTO subj;
   INSERT INTO course_offerings(institution_id,class_section_id,subject_id,faculty_membership_id,academic_year_id,semester_id)
     VALUES (inst,sec,subj,m_teacher,ay,sem) RETURNING id INTO off;
@@ -104,5 +104,21 @@ BEGIN
   EXCEPTION WHEN check_violation THEN ok := true; END;
   IF NOT ok THEN RAISE EXCEPTION 'FAIL: max_marks lowered below existing mark'; END IF;
   RAISE NOTICE 'PASS max_marks reduction guard';
+
+  -- 10. Non-superuser campusx_app cannot read another college's data when RLS tenant is set.
+  PERFORM set_config('app.current_institution_id', '00000000-0000-0000-0000-000000000001', true);
+  EXECUTE 'SET LOCAL ROLE campusx_app';
+  IF EXISTS (SELECT 1 FROM subjects WHERE institution_id = inst) THEN
+    RAISE EXCEPTION 'FAIL: RLS leaked subjects across tenants';
+  END IF;
+  IF EXISTS (SELECT 1 FROM institution_memberships WHERE institution_id = inst) THEN
+    RAISE EXCEPTION 'FAIL: RLS leaked institution_memberships across tenants';
+  END IF;
+  IF EXISTS (SELECT 1 FROM v_attendance_summary WHERE enrollment_id = enr) THEN
+    RAISE EXCEPTION 'FAIL: RLS leaked v_attendance_summary across tenants';
+  END IF;
+  EXECUTE 'RESET ROLE';
+  PERFORM set_config('app.current_institution_id', '', true);
+  RAISE NOTICE 'PASS RLS tenant isolation (tables + views)';
 END $$;
 ROLLBACK;
