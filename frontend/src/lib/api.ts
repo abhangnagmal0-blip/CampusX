@@ -1,5 +1,7 @@
 import type { AuthResponse, HealthResponse, MessageResponse, PublicUser } from '../types/auth';
 
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(/\/$/, '');
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -44,7 +46,7 @@ async function request<T>(
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
     credentials: 'include',
@@ -150,7 +152,7 @@ export async function refreshSession(): Promise<AuthResponse | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
-        const res = await fetch('/api/v1/auth/refresh', {
+        const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
           method: 'POST',
           credentials: 'include',
         });
