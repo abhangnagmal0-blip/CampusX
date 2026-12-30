@@ -61,23 +61,32 @@ async function request<T>(
 
   if (!res.ok) {
     const body = await parseJsonSafe(res);
-    const hasBackendPayload = typeof body.message === 'string' || typeof body.error === 'string';
+    const nestedError =
+      body.error && typeof body.error === 'object'
+        ? (body.error as { code?: unknown; message?: unknown })
+        : null;
+    const hasBackendPayload =
+      typeof body.message === 'string' ||
+      typeof body.error === 'string' ||
+      typeof nestedError?.message === 'string';
     const message =
-      typeof body.message === 'string'
-        ? body.message
-        : typeof body.error === 'string'
-          ? body.error
-          : res.status >= 500
-            ? window.location.hostname === 'localhost'
-              ? 'Backend API (http://localhost:4000) is offline. Start PostgreSQL + backend, or use Instant UI Design Preview on the left.'
-              : 'Backend service is unavailable. Please try again shortly.'
-            : `Request failed (${res.status})`;
+      typeof nestedError?.message === 'string'
+        ? nestedError.message
+        : typeof body.message === 'string'
+          ? body.message
+          : typeof body.error === 'string'
+            ? body.error
+            : res.status >= 500
+              ? 'Server is temporarily unavailable. Please try again shortly.'
+              : `Request failed (${res.status})`;
     const code =
-      typeof body.code === 'string'
-        ? body.code
-        : !hasBackendPayload && res.status >= 500
-          ? 'API_OFFLINE'
-          : undefined;
+      typeof nestedError?.code === 'string'
+        ? nestedError.code
+        : typeof body.code === 'string'
+          ? body.code
+          : !hasBackendPayload && res.status >= 500
+            ? 'API_OFFLINE'
+            : undefined;
     throw new ApiError(message, res.status, code);
   }
 
