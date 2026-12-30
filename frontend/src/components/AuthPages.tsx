@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
+  BookOpenCheck,
+  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
+  GraduationCap,
   KeyRound,
+  Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
-  UserCheck,
-  UserPlus,
 } from 'lucide-react';
 import * as api from '../lib/api';
 import { ApiError } from '../lib/api';
@@ -20,18 +22,54 @@ import { OtpInput } from './OtpInput';
 
 type AuthScreen = 'login' | 'otp' | 'forgot' | 'invite' | 'signup';
 
-export function AuthPages() {
-  const {
-    apiOnline,
-    refreshApiHealth,
-    signInWithPassword,
-    signInWithOtp,
-    activateInvite,
-    enterPreviewMode,
-  } = useAuth();
+const PORTALS: {
+  role: Role;
+  label: string;
+  heading: string;
+  subtitle: string;
+  emailPlaceholder: string;
+  icon: typeof GraduationCap;
+}[] = [
+  {
+    role: 'STUDENT',
+    label: 'Student',
+    heading: 'Student Portal',
+    subtitle: 'Access your attendance, CIE marks, assignments, and schedule.',
+    emailPlaceholder: 'student@college.edu',
+    icon: GraduationCap,
+  },
+  {
+    role: 'TEACHER',
+    label: 'Teacher',
+    heading: 'Faculty Portal',
+    subtitle: 'Take roll call, manage CIE marks, and track at-risk students.',
+    emailPlaceholder: 'faculty@college.edu',
+    icon: BookOpenCheck,
+  },
+  {
+    role: 'HOD',
+    label: 'HOD',
+    heading: 'HOD Portal',
+    subtitle: 'Approve locked record corrections and monitor department health.',
+    emailPlaceholder: 'hod@college.edu',
+    icon: Building2,
+  },
+  {
+    role: 'ADMIN',
+    label: 'Admin',
+    heading: 'Admin Console',
+    subtitle: 'Manage institution users, roles, approvals, and audit logs.',
+    emailPlaceholder: 'admin@college.edu',
+    icon: ShieldCheck,
+  },
+];
 
+export function AuthPages() {
+  const { signInWithPassword, signInWithOtp, activateInvite } = useAuth();
+
+  const [selectedPortal, setSelectedPortal] = useState<Role>('STUDENT');
   const [screen, setScreen] = useState<AuthScreen>('login');
-  const [email, setEmail] = useState('student@campusx.local');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
@@ -46,6 +84,8 @@ export function AuthPages() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
+  const portal = PORTALS.find((p) => p.role === selectedPortal) ?? PORTALS[0];
+
   useEffect(() => {
     if (resendIn <= 0) return;
     const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
@@ -55,6 +95,23 @@ export function AuthPages() {
   const resetMessages = () => {
     setError(null);
     setInfo(null);
+  };
+
+  const switchScreen = (next: AuthScreen) => {
+    resetMessages();
+    setCode('');
+    setOtpSent(false);
+    setResetSent(false);
+    setSignupStep('form');
+    setScreen(next);
+  };
+
+  const handlePortalSelect = (role: Role) => {
+    setSelectedPortal(role);
+    resetMessages();
+    if (role !== 'STUDENT' && screen === 'signup') {
+      setScreen('login');
+    }
   };
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
@@ -67,7 +124,7 @@ export function AuthPages() {
       setError(
         err instanceof ApiError
           ? err.message
-          : 'Unable to reach Stage 2 backend API at http://localhost:4000.',
+          : 'Unable to sign in right now. Please try again.',
       );
     } finally {
       setLoading(false);
@@ -75,17 +132,19 @@ export function AuthPages() {
   };
 
   const handleRequestOtp = async () => {
+    if (!email.trim()) {
+      setError('Please enter your institutional email address.');
+      return;
+    }
     resetMessages();
     setLoading(true);
     try {
       const res = await api.requestLoginOtp(email);
       setOtpSent(true);
       setResendIn(60);
-      const devHint =
-        window.location.hostname === 'localhost' ? ' (Check Mailpit at http://localhost:8025 in dev.)' : '';
-      setInfo(`${res.message}${devHint}`);
+      setInfo(res.message);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to send OTP.');
+      setError(err instanceof ApiError ? err.message : 'Unable to send verification code.');
     } finally {
       setLoading(false);
     }
@@ -98,7 +157,7 @@ export function AuthPages() {
     try {
       await signInWithOtp(email, code);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'OTP verification failed.');
+      setError(err instanceof ApiError ? err.message : 'Invalid or expired verification code.');
     } finally {
       setLoading(false);
     }
@@ -112,9 +171,7 @@ export function AuthPages() {
       const res = await api.forgotPassword(email);
       setResetSent(true);
       setResendIn(60);
-      const devHint =
-        window.location.hostname === 'localhost' ? ' (Check Mailpit at http://localhost:8025 in dev.)' : '';
-      setInfo(`${res.message}${devHint}`);
+      setInfo(res.message);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to send reset code.');
     } finally {
@@ -147,7 +204,7 @@ export function AuthPages() {
     try {
       await activateInvite(email, code, password);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Invite activation failed.');
+      setError(err instanceof ApiError ? err.message : 'Account activation failed.');
     } finally {
       setLoading(false);
     }
@@ -167,6 +224,7 @@ export function AuthPages() {
       });
       setSignupStep('verify');
       setCode('');
+      setResendIn(60);
       setInfo(res.message);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Registration failed.');
@@ -184,6 +242,7 @@ export function AuthPages() {
       setInfo(res.message);
       setSignupStep('form');
       setCode('');
+      setScreen('login');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Verification failed.');
     } finally {
@@ -191,336 +250,363 @@ export function AuthPages() {
     }
   };
 
-  const roles: { role: Role; title: string; desc: string }[] = [
-    { role: 'STUDENT', title: 'Student', desc: 'Attendance, CIE, Schedule' },
-    { role: 'TEACHER', title: 'Teacher', desc: '1-Click Roll Call & Marks' },
-    { role: 'HOD', title: 'HOD', desc: 'Approvals & Dept Health' },
-    { role: 'ADMIN', title: 'Admin', desc: 'RBAC, Setup & Logs' },
-  ];
-
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F8FAFC] px-4 py-8">
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-float lg:grid-cols-12">
-        {/* Left Navy Hero Brand Panel */}
-        <div className="hero-navy-banner relative flex flex-col justify-between p-8 text-white lg:col-span-5">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F6FA] px-4 py-8">
+      <div className="mx-auto grid w-full max-w-[1040px] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.16)] lg:grid-cols-12">
+        {/* Left Brand Panel */}
+        <div className="hero-navy-banner relative hidden flex-col justify-between p-10 text-white lg:col-span-5 lg:flex">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-100">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              <span>Stage 3 UI Shell • Stage 2 Auth Ready</span>
-            </div>
-
-            <div className="mt-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-700 shadow">
-                <ShieldCheck className="h-6 w-6" />
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-700 shadow-sm">
+                <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">
-                  Student Operating System
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">
+                  Academic ERP
                 </div>
-                <div className="text-2xl font-extrabold tracking-tight">CAMPUSX</div>
+                <div className="text-xl font-extrabold tracking-tight">CampusX</div>
               </div>
             </div>
 
-            <h1 className="mt-8 text-2xl font-bold leading-snug">
-              One unified portal for Academics, Attendance & Placement Readiness.
+            <h1 className="mt-12 text-[28px] font-bold leading-[1.2] tracking-tight">
+              One platform.
+              <br />
+              Smarter campus.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-blue-100/85">
-              Sign in with your Demo College credentials against the Express + PostgreSQL Stage 2
-              backend, or jump straight into the Stage 3 UI design preview below.
+            <p className="mt-4 text-sm leading-relaxed text-blue-100/80">
+              Secure, unified access for Students, Faculty, Heads of Department, and College
+              Administration.
             </p>
+
+            <div className="mt-10 space-y-4">
+              {[
+                {
+                  icon: Lock,
+                  title: 'Role-Based Security',
+                  desc: 'Strict access controls verified on every request.',
+                },
+                {
+                  icon: Mail,
+                  title: 'Email OTP Sign-In',
+                  desc: 'Fast, passwordless verification sent straight to your inbox.',
+                },
+                {
+                  icon: CheckCircle2,
+                  title: 'Audited Academic Records',
+                  desc: 'Real-time attendance, CIE marks, and HOD approvals.',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-blue-100">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-[13px] font-semibold text-white">{item.title}</div>
+                      <div className="text-xs leading-relaxed text-blue-100/70">{item.desc}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Instant UI Preview Launcher (clearly separated from real backend login) */}
-          <div className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
-                Instant UI Design Preview
-              </span>
-              <span className="rounded bg-violet-500/80 px-1.5 py-0.5 text-[10px] font-bold">
-                No DB needed
-              </span>
-            </div>
-            <p className="mt-1 text-[11.5px] text-blue-100/80">
-              Explore the dashboard shell for each role using sample Stage 3 data:
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {roles.map((r) => (
-                <button
-                  key={r.role}
-                  type="button"
-                  onClick={() => enterPreviewMode(r.role)}
-                  className="group rounded-xl border border-white/15 bg-white/10 p-2.5 text-left transition-all hover:bg-white hover:text-slate-900"
-                >
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span>{r.title}</span>
-                    <ArrowRight className="h-3.5 w-3.5 opacity-60 group-hover:translate-x-0.5 group-hover:opacity-100" />
-                  </div>
-                  <div className="mt-0.5 text-[10.5px] opacity-75">{r.desc}</div>
-                </button>
-              ))}
-            </div>
+          <div className="border-t border-white/10 pt-5 text-xs text-blue-100/60">
+            © 2026 CampusX • Protected Academic Portal
           </div>
         </div>
 
-        {/* Right Form Panel */}
-        <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-7">
+        {/* Right Sign-In Panel */}
+        <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-7">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Mobile logo */}
+            <div className="mb-6 lg:hidden">
               <BrandLogo />
-              <button
-                type="button"
-                onClick={refreshApiHealth}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
-                  apiOnline === true
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : apiOnline === false
-                      ? 'border-amber-200 bg-amber-50 text-amber-700'
-                      : 'border-slate-200 bg-slate-50 text-slate-600'
-                }`}
-              >
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    apiOnline === true
-                      ? 'bg-emerald-500'
-                      : apiOnline === false
-                        ? 'bg-amber-500'
-                        : 'bg-slate-400'
-                  }`}
-                />
-                {apiOnline === true
-                  ? 'API Connected (:4000)'
-                  : apiOnline === false
-                    ? 'API Offline (Preview Ready)'
-                    : 'Checking API...'}
-              </button>
             </div>
 
-            {/* Auth Method Switcher */}
-            <div className="mt-7 grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-              {[
-                { id: 'login', label: 'Password' },
-                { id: 'otp', label: 'Email OTP' },
-                { id: 'forgot', label: 'Reset' },
-                { id: 'invite', label: 'Invite' },
-                { id: 'signup', label: 'Register' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    resetMessages();
-                    setScreen(t.id as AuthScreen);
-                  }}
-                  className={`rounded-lg py-2 transition-all ${
-                    screen === t.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            {/* 4 Role Portals */}
+            <div>
+              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Select Portal
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {PORTALS.map((p) => {
+                  const Icon = p.icon;
+                  const active = selectedPortal === p.role;
+                  return (
+                    <button
+                      key={p.role}
+                      type="button"
+                      onClick={() => handlePortalSelect(p.role)}
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 text-center transition-all ${
+                        active
+                          ? 'border-blue-600 bg-blue-50/80 text-blue-700 shadow-sm ring-1 ring-blue-600/20'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className={`h-5 w-5 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
+                      <span className="text-xs font-bold">{p.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
+            {/* Dynamic Heading */}
+            <div className="mt-7">
+              <h2 className="text-[22px] font-bold tracking-tight text-slate-900">
+                {screen === 'login' && portal.heading}
+                {screen === 'otp' && `${portal.label} Email OTP Sign In`}
+                {screen === 'forgot' && 'Reset Password'}
+                {screen === 'invite' && 'Activate Your Account'}
+                {screen === 'signup' && 'Student Registration'}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {screen === 'login' && portal.subtitle}
+                {screen === 'otp' && 'Enter your email to receive a one-time 6-digit login code.'}
+                {screen === 'forgot' && 'We will send a verification code to reset your password.'}
+                {screen === 'invite' && 'Enter the invitation code sent by your administrator.'}
+                {screen === 'signup' &&
+                  (signupStep === 'form'
+                    ? 'Register with your institutional details for Admin approval.'
+                    : 'Enter the 6-digit verification code sent to your email.')}
+              </p>
+            </div>
+
+            {/* Status Messages */}
             {error && (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div
+                role="alert"
+                className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+              >
                 {error}
               </div>
             )}
-
             {info && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <div
+                role="status"
+                className="mt-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <span>{info}</span>
               </div>
             )}
 
-            {/* 1. Password Login */}
+            {/* SCREEN 1: Password Sign In */}
             {screen === 'login' && (
-              <form onSubmit={handlePasswordLogin} className="mt-6 space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Institutional Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="student@campusx.local"
-                      className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-4 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                    />
+              <div className="mt-6 space-y-4">
+                <form onSubmit={handlePasswordLogin} className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="login-email"
+                      className="mb-1.5 block text-xs font-semibold text-slate-700"
+                    >
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder={portal.emailPlaceholder}
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-700">Password</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        resetMessages();
-                        setScreen('forgot');
-                      }}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-700"
-                    >
-                      Forgot password?
-                    </button>
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label
+                        htmlFor="login-password"
+                        className="text-xs font-semibold text-slate-700"
+                      >
+                        Password
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => switchScreen('forgot')}
+                        className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        id="login-password"
+                        name="password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                      />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
-                  <div className="relative">
-                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-11 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
+                  >
+                    <span>{loading ? 'Signing in...' : `Sign In as ${portal.label}`}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </form>
+
+                <div className="relative py-1">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200" />
+                  </div>
+                  <div className="relative flex justify-center">
+                    <span className="bg-white px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      or
+                    </span>
                   </div>
                 </div>
 
                 <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#6D28D9] disabled:opacity-60"
+                  type="button"
+                  onClick={() => switchScreen('otp')}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
                 >
-                  <span>{loading ? 'Signing in...' : 'Sign In to CampusX'}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <Mail className="h-4 w-4 text-slate-500" />
+                  <span>Sign in with Email OTP</span>
                 </button>
-
-                {/* Demo credential quick-fill pills */}
-                <div className="pt-2">
-                  <div className="mb-1.5 text-[11px] font-medium text-slate-400">
-                    Demo seed accounts (when backend + seed:demo are running):
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { label: 'Student', email: 'student@campusx.local', pw: 'Demo@12345' },
-                      { label: 'Teacher', email: 'teacher@campusx.local', pw: 'Demo@12345' },
-                      { label: 'HOD', email: 'hod@campusx.local', pw: 'Demo@12345' },
-                      { label: 'Admin', email: 'admin@campusx.local', pw: 'ChangeMe!12345' },
-                    ].map((d) => (
-                      <button
-                        key={d.label}
-                        type="button"
-                        onClick={() => {
-                          setEmail(d.email);
-                          setPassword(d.pw);
-                        }}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                      >
-                        Fill {d.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </form>
+              </div>
             )}
 
-            {/* 2. Email OTP Sign In */}
+            {/* SCREEN 2: Email OTP Sign In */}
             {screen === 'otp' && (
               <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
                 <div>
-                  <label htmlFor="otp-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Registered Email
+                  <label
+                    htmlFor="otp-email"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Email Address
                   </label>
                   <div className="flex gap-2">
                     <input
                       id="otp-email"
                       name="email"
                       type="email"
-                      autoComplete="email"
                       required
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-11 flex-1 rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                      placeholder={portal.emailPlaceholder}
+                      className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                     />
                     <button
                       type="button"
-                      disabled={loading || resendIn > 0}
+                      disabled={loading || !email || resendIn > 0}
                       onClick={handleRequestOtp}
-                      className="rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                      className="h-11 shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-60"
                     >
-                      {resendIn > 0 ? `Wait ${resendIn}s` : otpSent ? 'Resend Code' : 'Send Code'}
+                      {resendIn > 0 ? `Resend (${resendIn}s)` : otpSent ? 'Resend Code' : 'Send Code'}
                     </button>
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="otp-login-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    6-Digit OTP Code
-                  </label>
-                  <OtpInput id="otp-login-code" value={code} onChange={setCode} disabled={loading} />
-                </div>
+                {otpSent && (
+                  <>
+                    <div>
+                      <span className="mb-2 block text-xs font-semibold text-slate-700">
+                        6-Digit Verification Code
+                      </span>
+                      <OtpInput value={code} onChange={setCode} disabled={loading} />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading || code.length !== 6}
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                    >
+                      <span>{loading ? 'Verifying...' : 'Verify & Sign In'}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
 
                 <button
-                  type="submit"
-                  disabled={loading || code.length !== 6}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60"
+                  type="button"
+                  onClick={() => switchScreen('login')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
                 >
-                  <span>{loading ? 'Verifying...' : 'Verify & Sign In'}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to password sign in</span>
                 </button>
               </form>
             )}
 
-            {/* 3. Forgot / Reset Password */}
+            {/* SCREEN 3: Forgot / Reset Password */}
             {screen === 'forgot' && (
               <form
                 onSubmit={resetSent ? handleResetPassword : handleForgotRequest}
                 className="mt-6 space-y-4"
               >
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Account Email
+                  <label
+                    htmlFor="reset-email"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Email Address
                   </label>
                   <input
+                    id="reset-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    placeholder={portal.emailPlaceholder}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                   />
                 </div>
 
                 {resetSent && (
                   <>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        6-Digit Reset Code
-                      </label>
-                      <input
-                        type="text"
-                        pattern="\d{6}"
-                        maxLength={6}
-                        required
-                        value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                        placeholder="6-digit code from email"
-                        className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
-                      />
+                      <span className="mb-2 block text-xs font-semibold text-slate-700">
+                        Verification Code
+                      </span>
+                      <OtpInput value={code} onChange={setCode} disabled={loading} />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        New Password (8–128 chars)
+                      <label
+                        htmlFor="reset-password"
+                        className="mb-1.5 block text-xs font-semibold text-slate-700"
+                      >
+                        New Password
                       </label>
                       <input
+                        id="reset-password"
+                        name="newPassword"
                         type="password"
-                        minLength={8}
                         required
+                        minLength={8}
+                        autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                        placeholder="Minimum 8 characters"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                       />
                     </div>
                   </>
@@ -529,186 +615,258 @@ export function AuthPages() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
                 >
-                  <span>
-                    {resetSent ? 'Update Password' : 'Send Password Reset Code'}
-                  </span>
-                  <ArrowRight className="h-4 w-4" />
+                  {loading
+                    ? 'Please wait...'
+                    : resetSent
+                      ? 'Update Password'
+                      : 'Send Reset Code'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => switchScreen('login')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to sign in</span>
                 </button>
               </form>
             )}
 
-            {/* 4. Accept Invite */}
+            {/* SCREEN 4: Accept Invite */}
             {screen === 'invite' && (
               <form onSubmit={handleAcceptInvite} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Invited Email
+                  <label
+                    htmlFor="invite-email"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Email Address
                   </label>
                   <input
+                    id="invite-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    placeholder={portal.emailPlaceholder}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    6-Digit Invite Code
-                  </label>
-                  <input
-                    type="text"
-                    pattern="\d{6}"
-                    maxLength={6}
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="123456"
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
-                  />
+                  <span className="mb-2 block text-xs font-semibold text-slate-700">
+                    Invitation Code
+                  </span>
+                  <OtpInput value={code} onChange={setCode} disabled={loading} />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Set New Password (8–128 chars)
+                  <label
+                    htmlFor="invite-password"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  >
+                    Create Password
                   </label>
                   <input
+                    id="invite-password"
+                    name="newPassword"
                     type="password"
-                    minLength={8}
                     required
+                    minLength={8}
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    placeholder="Minimum 8 characters"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                   />
                 </div>
+
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  disabled={loading || code.length !== 6}
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
                 >
-                  <UserCheck className="h-4 w-4" />
-                  <span>Activate Account & Sign In</span>
+                  {loading ? 'Activating...' : 'Activate Account & Sign In'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => switchScreen('login')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to sign in</span>
                 </button>
               </form>
             )}
 
-            {/* 5. Student Self-Registration */}
+            {/* SCREEN 5: Student Self-Registration */}
             {screen === 'signup' && (
-              signupStep === 'form' ? (
-                <form onSubmit={handleSignupSubmit} className="mt-6 space-y-3.5">
-                  <div className="grid gap-3 sm:grid-cols-2">
+              <form
+                onSubmit={signupStep === 'form' ? handleSignupSubmit : handleSignupVerify}
+                className="mt-6 space-y-3.5"
+              >
+                {signupStep === 'form' ? (
+                  <>
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="signup-name"
+                          className="mb-1 block text-xs font-semibold text-slate-700"
+                        >
+                          Full Name
+                        </label>
+                        <input
+                          id="signup-name"
+                          name="fullName"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="Your full name"
+                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="signup-email"
+                          className="mb-1 block text-xs font-semibold text-slate-700"
+                        >
+                          Email Address
+                        </label>
+                        <input
+                          id="signup-email"
+                          name="email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="student@college.edu"
+                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="signup-admission"
+                          className="mb-1 block text-xs font-semibold text-slate-700"
+                        >
+                          Admission Number
+                        </label>
+                        <input
+                          id="signup-admission"
+                          name="admissionNo"
+                          type="text"
+                          required
+                          value={admissionNo}
+                          onChange={(e) => setAdmissionNo(e.target.value)}
+                          placeholder="e.g. ADM-2026-01"
+                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="signup-roll"
+                          className="mb-1 block text-xs font-semibold text-slate-700"
+                        >
+                          Roll Number <span className="font-normal text-slate-400">(optional)</span>
+                        </label>
+                        <input
+                          id="signup-roll"
+                          name="rollNumber"
+                          type="text"
+                          value={rollNumber}
+                          onChange={(e) => setRollNumber(e.target.value)}
+                          placeholder="e.g. 24"
+                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                        />
+                      </div>
+                    </div>
+
                     <div>
-                      <label htmlFor="signup-name" className="mb-1 block text-xs font-semibold text-slate-700">
-                        Full Name
+                      <label
+                        htmlFor="signup-password"
+                        className="mb-1 block text-xs font-semibold text-slate-700"
+                      >
+                        Create Password
                       </label>
                       <input
-                        id="signup-name"
-                        name="fullName"
-                        type="text"
+                        id="signup-password"
+                        name="newPassword"
+                        type="password"
                         required
-                        minLength={2}
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Asha Kulkarni"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Minimum 8 characters"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
                       />
                     </div>
-                    <div>
-                      <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold text-slate-700">
-                        College Email
-                      </label>
-                      <input
-                        id="signup-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="asha@campusx.local"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="signup-adm" className="mb-1 block text-xs font-semibold text-slate-700">
-                        Admission No.
-                      </label>
-                      <input
-                        id="signup-adm"
-                        name="admissionNo"
-                        type="text"
-                        required
-                        minLength={2}
-                        value={admissionNo}
-                        onChange={(e) => setAdmissionNo(e.target.value)}
-                        placeholder="BCA-2026-042"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="signup-roll" className="mb-1 block text-xs font-semibold text-slate-700">
-                        Roll No. (Optional)
-                      </label>
-                      <input
-                        id="signup-roll"
-                        name="rollNumber"
-                        type="text"
-                        value={rollNumber}
-                        onChange={(e) => setRollNumber(e.target.value)}
-                        placeholder="42"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
+                  </>
+                ) : (
                   <div>
-                    <label htmlFor="signup-pw" className="mb-1 block text-xs font-semibold text-slate-700">
-                      Password (8–128 chars)
-                    </label>
-                    <input
-                      id="signup-pw"
-                      name="password"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
-                    />
+                    <span className="mb-2 block text-xs font-semibold text-slate-700">
+                      6-Digit Email Verification Code
+                    </span>
+                    <OtpInput value={code} onChange={setCode} disabled={loading} />
                   </div>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    <span>{loading ? 'Submitting...' : 'Register & Send Email OTP'}</span>
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleSignupVerify} className="mt-6 space-y-4">
-                  <p className="text-xs text-slate-600">
-                    Enter the 6-digit verification code sent to <strong>{email}</strong>.
-                  </p>
-                  <OtpInput id="signup-otp-code" value={code} onChange={setCode} disabled={loading} />
-                  <button
-                    type="submit"
-                    disabled={loading || code.length !== 6}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    <span>{loading ? 'Verifying...' : 'Verify Email for Admin Approval'}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </form>
-              )
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading || (signupStep === 'verify' && code.length !== 6)}
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {loading
+                    ? 'Please wait...'
+                    : signupStep === 'form'
+                      ? 'Create Student Account'
+                      : 'Verify Email'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => switchScreen('login')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to sign in</span>
+                </button>
+              </form>
             )}
           </div>
 
-          <div className="mt-8 border-t border-slate-100 pt-4 text-[11px] text-slate-400">
-            Access tokens stay in memory; refresh tokens use httpOnly cookies (`cx_refresh`).
+          {/* Clean Footer Links */}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-3">
+              {selectedPortal === 'STUDENT' && screen !== 'signup' && (
+                <button
+                  type="button"
+                  onClick={() => switchScreen('signup')}
+                  className="font-semibold text-blue-600 hover:text-blue-700"
+                >
+                  New student? Register
+                </button>
+              )}
+              {screen !== 'invite' && (
+                <button
+                  type="button"
+                  onClick={() => switchScreen('invite')}
+                  className="font-medium text-slate-600 hover:text-slate-900"
+                >
+                  Have an invite code?
+                </button>
+              )}
+            </div>
+            <span className="text-[11px] text-slate-400">Encrypted session</span>
           </div>
         </div>
       </div>
