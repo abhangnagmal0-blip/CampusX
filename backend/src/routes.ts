@@ -8,6 +8,7 @@ import { authRouter } from './modules/auth/auth.routes';
 import { correctionsRouter } from './modules/corrections/corrections.routes';
 import { auditRouter } from './modules/audit/audit.routes';
 import { storageRouter } from './modules/storage/storage.routes';
+import { onboardingRouter } from './modules/onboarding/onboarding.routes';
 
 export const apiRouter = Router();
 
@@ -18,6 +19,7 @@ apiRouter.get('/health', async (_req, res) => {
 });
 
 apiRouter.use('/v1/auth', authRouter);
+apiRouter.use('/v1/onboarding', onboardingRouter);
 apiRouter.use('/v1/corrections', correctionsRouter);
 apiRouter.use('/v1/audit-logs', auditRouter);
 apiRouter.use('/v1/files', storageRouter);

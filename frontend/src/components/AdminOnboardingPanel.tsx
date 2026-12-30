@@ -1,0 +1,241 @@
+import { useCallback, useEffect, useState } from 'react';
+import { CheckCircle2, FileSpreadsheet, UserCheck, UserPlus, XCircle } from 'lucide-react';
+import * as api from '../lib/api';
+import { ApiError } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import type { Role } from '../types/auth';
+
+export function AdminOnboardingPanel() {
+  const { mode, activeRole } = useAuth();
+  const [users, setUsers] = useState<api.OnboardingUserItem[]>([]);
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState<Role>('STUDENT');
+  const [admissionNo, setAdmissionNo] = useState('');
+  const [staffCode, setStaffCode] = useState('');
+  const [csvText, setCsvText] = useState('email,full_name,admission_no\nstudent1@campusx.local,Riya Patil,BCA-2026-101');
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadUsers = useCallback(async () => {
+    if (mode !== 'authenticated' || activeRole !== 'ADMIN') return;
+    try {
+      const res = await api.listOnboardingUsers();
+      setUsers(res.items);
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to load institution users');
+    }
+  }, [mode, activeRole]);
+
+  useEffect(() => {
+    void loadUsers();
+  }, [loadUsers]);
+
+  if (mode !== 'authenticated' || activeRole !== 'ADMIN') return null;
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      await api.inviteUser({
+        email,
+        fullName,
+        role,
+        admissionNo: role === 'STUDENT' && admissionNo ? admissionNo : undefined,
+        staffCode: (role === 'TEACHER' || role === 'HOD') && staffCode ? staffCode : undefined,
+      });
+      setStatusMsg(`Invitation queued for ${email}`);
+      setEmail('');
+      setFullName('');
+      setAdmissionNo('');
+      setStaffCode('');
+      await loadUsers();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to invite user');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCsvImport = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await api.importUsersCsv({
+        importType: 'STUDENTS',
+        fileName: 'admin-upload.csv',
+        csvText,
+      });
+      setStatusMsg(`Imported ${res.importedCount} user(s); ${res.errors.length} error(s).`);
+      await loadUsers();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'CSV import failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePendingDecision = async (membershipId: string, decision: 'APPROVED' | 'REJECTED') => {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      await api.decidePendingStudent(membershipId, decision);
+      setStatusMsg(`Membership ${decision.toLowerCase()}.`);
+      await loadUsers();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Decision failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pendingUsers = users.filter((u) => u.status === 'PENDING');
+
+  return (
+    <div className="mb-6 space-y-4">
+      {errorMsg && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+          {errorMsg}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
+          <CheckCircle2 className="h-4 w-4" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {/* Pending Self-Registered Students */}
+      {pendingUsers.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+          <h4 className="text-sm font-bold text-slate-900">
+            Pending Student Registrations ({pendingUsers.length})
+          </h4>
+          <div className="mt-3 space-y-2">
+            {pendingUsers.map((u) => (
+              <div
+                key={u.membership_id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white px-4 py-3"
+              >
+                <div>
+                  <div className="text-sm font-bold text-slate-900">{u.full_name}</div>
+                  <div className="text-xs text-slate-500">
+                    {u.email} • Adm: {u.admission_no ?? '—'} • Email Verified:{' '}
+                    {u.email_verified_at ? 'Yes' : 'No'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handlePendingDecision(u.membership_id, 'APPROVED')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handlePendingDecision(u.membership_id, 'REJECTED')}
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Invite Single User + Bulk CSV */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <form onSubmit={handleInvite} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <UserPlus className="h-4 w-4 text-blue-600" />
+            <span>Invite Single User (Email OTP)</span>
+          </div>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            <input
+              type="text"
+              required
+              placeholder="Full Name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+            />
+            <input
+              type="email"
+              required
+              placeholder="Institutional Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+            />
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as Role)}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+            >
+              <option value="STUDENT">STUDENT</option>
+              <option value="TEACHER">TEACHER</option>
+              <option value="HOD">HOD</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+            {role === 'STUDENT' ? (
+              <input
+                type="text"
+                placeholder="Admission No. (optional)"
+                value={admissionNo}
+                onChange={(e) => setAdmissionNo(e.target.value)}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+              />
+            ) : (
+              <input
+                type="text"
+                placeholder="Staff Code (optional)"
+                value={staffCode}
+                onChange={(e) => setStaffCode(e.target.value)}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+              />
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            Send Invite OTP
+          </button>
+        </form>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <FileSpreadsheet className="h-4 w-4 text-violet-600" />
+            <span>Bulk Student CSV Import</span>
+          </div>
+          <textarea
+            rows={3}
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            className="mt-3 w-full rounded-lg border border-slate-200 p-2.5 font-mono text-[11px]"
+          />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleCsvImport}
+            className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          >
+            Import & Send Invites
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

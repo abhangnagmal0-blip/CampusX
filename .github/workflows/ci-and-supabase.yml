@@ -1,0 +1,29 @@
+name: CampusX CI & Migration Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  backend-and-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Backend typecheck & unit tests
+        working-directory: backend
+        run: |
+          npm install
+          npm run typecheck
+          npx vitest run tests/redis.test.ts tests/email.test.ts tests/security.test.ts
+
+      - name: Frontend typecheck & build
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build

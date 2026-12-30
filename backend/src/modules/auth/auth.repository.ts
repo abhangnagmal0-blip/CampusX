@@ -88,7 +88,7 @@ export async function activateMembership(db: Db, membershipId: string) {
 }
 
 // ---------------------------------------------------------------- OTP codes
-export type OtpPurpose = 'LOGIN' | 'PASSWORD_RESET' | 'EMAIL_VERIFY' | 'INVITE';
+export type OtpPurpose = 'LOGIN' | 'PASSWORD_RESET' | 'EMAIL_VERIFY' | 'INVITE' | 'SIGNUP';
 
 export interface OtpRow { id: string; code_hash: string; attempts: number }
 

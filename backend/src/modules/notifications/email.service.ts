@@ -4,8 +4,8 @@
 // Stage 7 (reminders) reuses this same outbox for deadline and attendance emails.
 import type { Db } from '../../config/db';
 import { pool } from '../../config/db';
-import { transporter } from '../../config/mail';
 import { env } from '../../config/env';
+import { sendViaEmailProvider } from '../email/email.service';
 
 export interface OutgoingEmail {
   to: string;
@@ -44,9 +44,11 @@ export async function flushOutbox(): Promise<number> {
       );
       for (const row of rows) {
         try {
-          await transporter.sendMail({
-            from: env.SMTP_FROM, to: row.to_email, subject: row.subject,
-            text: row.body_text, html: row.body_html ?? undefined,
+          await sendViaEmailProvider({
+            to: row.to_email,
+            subject: row.subject,
+            text: row.body_text,
+            html: row.body_html ?? undefined,
           });
           await client.query(`UPDATE email_outbox SET status='SENT', sent_at=now(), attempts=attempts+1 WHERE id=$1`, [row.id]);
           sent++;

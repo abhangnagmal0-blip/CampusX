@@ -13,6 +13,7 @@
 import { Router } from 'express';
 import { validateBody } from '../../middleware/validate';
 import { loginLimiter, otpRequestLimiter, otpVerifyLimiter } from '../../middleware/rateLimit';
+import { requireSameOrigin } from '../../middleware/requireSameOrigin';
 import { authenticateAllowingPasswordChange } from '../../middleware/authenticate';
 import * as c from './auth.controller';
 import * as s from './auth.schema';
@@ -25,7 +26,7 @@ authRouter.post('/otp/verify', otpVerifyLimiter, validateBody(s.otpLoginSchema),
 authRouter.post('/forgot-password', otpRequestLimiter, validateBody(s.emailOnlySchema), c.forgotPassword);
 authRouter.post('/reset-password', otpVerifyLimiter, validateBody(s.resetPasswordSchema), c.resetPassword);
 authRouter.post('/accept-invite', otpVerifyLimiter, validateBody(s.acceptInviteSchema), c.acceptInvite);
-authRouter.post('/refresh', c.refresh);
-authRouter.post('/logout', c.logout);
+authRouter.post('/refresh', requireSameOrigin, c.refresh);
+authRouter.post('/logout', requireSameOrigin, c.logout);
 authRouter.get('/me', authenticateAllowingPasswordChange, c.me);
 authRouter.post('/change-password', authenticateAllowingPasswordChange, validateBody(s.changePasswordSchema), c.changePassword);
