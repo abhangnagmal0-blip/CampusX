@@ -1,4 +1,4 @@
-import type { AuthResponse, HealthResponse, MessageResponse, PublicUser } from '../types/auth';
+import type { AuthResponse, HealthResponse, MessageResponse, PublicUser, Role } from '../types/auth';
 
 export class ApiError extends Error {
   status: number;
@@ -66,7 +66,9 @@ async function request<T>(
         : typeof body.error === 'string'
           ? body.error
           : res.status >= 500
-            ? 'Backend API (http://localhost:4000) is offline. Start PostgreSQL + backend, or use Instant UI Design Preview on the left.'
+            ? window.location.hostname === 'localhost'
+              ? 'Backend API (http://localhost:4000) is offline. Start PostgreSQL + backend, or use Instant UI Design Preview on the left.'
+              : 'Backend service is unavailable. Please try again shortly.'
             : `Request failed (${res.status})`;
     const code =
       typeof body.code === 'string'
@@ -253,4 +255,95 @@ export interface AuditLogItem {
 
 export async function listAuditLogs(limit = 20): Promise<{ items: AuditLogItem[] }> {
   return request<{ items: AuditLogItem[] }>(`/api/v1/audit-logs?limit=${limit}`, { method: 'GET' });
+}
+
+// ---- Onboarding & Student Self-Registration ----
+export interface ClassSectionOption {
+  id: string;
+  division: string;
+  semester_number: number;
+  program_code: string;
+}
+
+export async function listDefaultSections(): Promise<{ items: ClassSectionOption[] }> {
+  return request<{ items: ClassSectionOption[] }>('/api/v1/onboarding/sections', { method: 'GET' }, false);
+}
+
+export async function signupStudent(payload: {
+  email: string;
+  fullName: string;
+  password: string;
+  admissionNo: string;
+  classSectionId?: string;
+  rollNumber?: string;
+}): Promise<MessageResponse> {
+  return request<MessageResponse>(
+    '/api/v1/onboarding/signup',
+    { method: 'POST', body: JSON.stringify(payload) },
+    false,
+  );
+}
+
+export async function verifySignupOtp(email: string, code: string): Promise<MessageResponse> {
+  return request<MessageResponse>(
+    '/api/v1/onboarding/signup/verify-otp',
+    { method: 'POST', body: JSON.stringify({ email, code }) },
+    false,
+  );
+}
+
+export interface OnboardingUserItem {
+  membership_id: string;
+  status: 'PENDING' | 'INVITED' | 'ACTIVE' | 'SUSPENDED' | 'LEFT';
+  created_at: string;
+  user_id: string;
+  email: string;
+  full_name: string;
+  email_verified_at: string | null;
+  last_login_at: string | null;
+  roles: Role[];
+  admission_no?: string | null;
+  staff_code?: string | null;
+}
+
+export async function listOnboardingUsers(status?: string): Promise<{ items: OnboardingUserItem[] }> {
+  const q = status ? `?status=${encodeURIComponent(status)}` : '';
+  return request<{ items: OnboardingUserItem[] }>(`/api/v1/onboarding/users${q}`, { method: 'GET' });
+}
+
+export async function inviteUser(payload: {
+  email: string;
+  fullName: string;
+  role: Role;
+  admissionNo?: string;
+  staffCode?: string;
+  rollNumber?: string;
+  classSectionId?: string;
+}): Promise<{ item: { userId: string; membershipId: string; email: string; status: string } }> {
+  return request('/api/v1/onboarding/invite', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function importUsersCsv(payload: {
+  importType: 'STUDENTS' | 'FACULTY';
+  fileName: string;
+  csvText: string;
+}): Promise<{ importedCount: number; errors: Array<{ row: number; message: string }> }> {
+  return request('/api/v1/onboarding/import-csv', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function decidePendingStudent(
+  membershipId: string,
+  decision: 'APPROVED' | 'REJECTED',
+  note?: string,
+): Promise<{ item: { membershipId: string; status: string } }> {
+  return request(`/api/v1/onboarding/students/${membershipId}/decision`, {
+    method: 'POST',
+    body: JSON.stringify({ decision, note }),
+  });
 }

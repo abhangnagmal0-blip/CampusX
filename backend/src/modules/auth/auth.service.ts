@@ -36,7 +36,13 @@ export interface PublicUser {
 export interface AuthResult { accessToken: string; refreshToken: string; user: PublicUser }
 
 // How long each kind of code stays valid (minutes).
-const OTP_TTL_MIN: Record<OtpPurpose, number> = { LOGIN: 10, PASSWORD_RESET: 10, EMAIL_VERIFY: 24 * 60, INVITE: 72 * 60 };
+const OTP_TTL_MIN: Record<OtpPurpose, number> = {
+  LOGIN: 10,
+  SIGNUP: 10,
+  PASSWORD_RESET: 10,
+  EMAIL_VERIFY: 24 * 60,
+  INVITE: 72 * 60,
+};
 
 const toPublicUser = (a: Actor): PublicUser => ({
   id: a.userId, email: a.email, fullName: a.fullName, institutionId: a.institutionId,

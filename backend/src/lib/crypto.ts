@@ -30,7 +30,10 @@ export const randomToken = (bytes = 48) => crypto.randomBytes(bytes).toString('b
 // ---- One-time codes (OTP)
 // 6 digits only have 1,000,000 possibilities, so a plain hash could be brute-forced if the
 // database leaked. We use an HMAC with a server secret, so the stored hash is useless without it.
-const otpKey = crypto.createHash('sha256').update(`otp-pepper:${env.JWT_ACCESS_SECRET}`).digest();
+const otpKey = crypto
+  .createHash('sha256')
+  .update(`otp-pepper:${env.OTP_HMAC_SECRET ?? env.JWT_ACCESS_SECRET}`)
+  .digest();
 
 export const generateOtp = () => crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
 

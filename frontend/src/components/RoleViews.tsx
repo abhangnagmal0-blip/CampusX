@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import * as api from '../lib/api';
 import { ApiError } from '../lib/api';
+import { AdminOnboardingPanel } from './AdminOnboardingPanel';
 import type { Role } from '../types/auth';
 
 interface RoleViewsProps {
@@ -1066,7 +1067,9 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Admin User Directory */}
       {viewId === 'users' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+        <>
+          <AdminOnboardingPanel />
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
           <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1112,6 +1115,7 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             ))}
           </div>
         </div>
+        </>
       )}
 
       {/* Admin Live API & RBAC Health Check */}

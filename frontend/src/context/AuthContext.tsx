@@ -84,9 +84,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const refreshed = await api.refreshSession();
       if (!mounted) return;
       if (refreshed) {
-        setUser(refreshed.user);
-        setActiveRole(refreshed.user.roles[0] ?? 'STUDENT');
-        setMode('authenticated');
+        try {
+          const { user: verifiedUser } = await api.fetchMe();
+          if (!mounted) return;
+          setUser(verifiedUser);
+          setActiveRole(verifiedUser.roles[0] ?? 'STUDENT');
+          setMode('authenticated');
+        } catch {
+          api.setAccessToken(null);
+        }
       }
       setIsBootstrapping(false);
     })();
@@ -95,16 +101,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [refreshApiHealth]);
 
-  const applyAuthenticatedUser = useCallback((nextUser: PublicUser) => {
-    setUser(nextUser);
-    setActiveRole(nextUser.roles[0] ?? 'STUDENT');
+  const applyAuthenticatedUser = useCallback(async (fallbackUser: PublicUser) => {
+    let verifiedUser = fallbackUser;
+    try {
+      const me = await api.fetchMe();
+      verifiedUser = me.user;
+    } catch {
+      // Keep fallback user if /me fails transiently; token is still verified server-side.
+    }
+    setUser(verifiedUser);
+    setActiveRole(verifiedUser.roles[0] ?? 'STUDENT');
     setMode('authenticated');
   }, []);
+
+  const safeSetActiveRole = useCallback(
+    (role: Role) => {
+      if (mode === 'authenticated' && user && !user.roles.includes(role)) {
+        return;
+      }
+      setActiveRole(role);
+    },
+    [mode, user],
+  );
 
   const signInWithPassword = useCallback(
     async (email: string, password: string) => {
       const res = await api.loginWithPassword(email, password);
-      applyAuthenticatedUser(res.user);
+      await applyAuthenticatedUser(res.user);
     },
     [applyAuthenticatedUser],
   );
@@ -112,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithOtp = useCallback(
     async (email: string, code: string) => {
       const res = await api.loginWithOtp(email, code);
-      applyAuthenticatedUser(res.user);
+      await applyAuthenticatedUser(res.user);
     },
     [applyAuthenticatedUser],
   );
@@ -120,7 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const activateInvite = useCallback(
     async (email: string, code: string, password: string) => {
       const res = await api.acceptInvite(email, code, password);
-      applyAuthenticatedUser(res.user);
+      await applyAuthenticatedUser(res.user);
     },
     [applyAuthenticatedUser],
   );
@@ -158,7 +181,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         mode,
         isBootstrapping,
         apiOnline,
-        setActiveRole,
+        setActiveRole: safeSetActiveRole,
         refreshApiHealth,
         signInWithPassword,
         signInWithOtp,

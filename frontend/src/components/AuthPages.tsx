@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,14 +9,16 @@ import {
   ShieldCheck,
   Sparkles,
   UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import * as api from '../lib/api';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import type { Role } from '../types/auth';
 import { BrandLogo } from './BrandLogo';
+import { OtpInput } from './OtpInput';
 
-type AuthScreen = 'login' | 'otp' | 'forgot' | 'invite';
+type AuthScreen = 'login' | 'otp' | 'forgot' | 'invite' | 'signup';
 
 export function AuthPages() {
   const {
@@ -33,11 +35,22 @@ export function AuthPages() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [admissionNo, setAdmissionNo] = useState('');
+  const [rollNumber, setRollNumber] = useState('');
+  const [signupStep, setSignupStep] = useState<'form' | 'verify'>('form');
+  const [resendIn, setResendIn] = useState(0);
   const [otpSent, setOtpSent] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   const resetMessages = () => {
     setError(null);
@@ -67,7 +80,10 @@ export function AuthPages() {
     try {
       const res = await api.requestLoginOtp(email);
       setOtpSent(true);
-      setInfo(`${res.message} (Check Mailpit at http://localhost:8025 in dev.)`);
+      setResendIn(60);
+      const devHint =
+        window.location.hostname === 'localhost' ? ' (Check Mailpit at http://localhost:8025 in dev.)' : '';
+      setInfo(`${res.message}${devHint}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to send OTP.');
     } finally {
@@ -95,7 +111,10 @@ export function AuthPages() {
     try {
       const res = await api.forgotPassword(email);
       setResetSent(true);
-      setInfo(`${res.message} (Check Mailpit at http://localhost:8025 in dev.)`);
+      setResendIn(60);
+      const devHint =
+        window.location.hostname === 'localhost' ? ' (Check Mailpit at http://localhost:8025 in dev.)' : '';
+      setInfo(`${res.message}${devHint}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to send reset code.');
     } finally {
@@ -129,6 +148,44 @@ export function AuthPages() {
       await activateInvite(email, code, password);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Invite activation failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    resetMessages();
+    setLoading(true);
+    try {
+      const res = await api.signupStudent({
+        email,
+        fullName,
+        password,
+        admissionNo,
+        rollNumber: rollNumber || undefined,
+      });
+      setSignupStep('verify');
+      setCode('');
+      setInfo(res.message);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Registration failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignupVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    resetMessages();
+    setLoading(true);
+    try {
+      const res = await api.verifySignupOtp(email, code);
+      setInfo(res.message);
+      setSignupStep('form');
+      setCode('');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Verification failed.');
     } finally {
       setLoading(false);
     }
@@ -239,12 +296,13 @@ export function AuthPages() {
             </div>
 
             {/* Auth Method Switcher */}
-            <div className="mt-7 grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <div className="mt-7 grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
               {[
                 { id: 'login', label: 'Password' },
                 { id: 'otp', label: 'Email OTP' },
                 { id: 'forgot', label: 'Reset' },
                 { id: 'invite', label: 'Invite' },
+                { id: 'signup', label: 'Register' },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -373,12 +431,15 @@ export function AuthPages() {
             {screen === 'otp' && (
               <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label htmlFor="otp-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
                     Registered Email
                   </label>
                   <div className="flex gap-2">
                     <input
+                      id="otp-email"
+                      name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -386,35 +447,25 @@ export function AuthPages() {
                     />
                     <button
                       type="button"
-                      disabled={loading}
+                      disabled={loading || resendIn > 0}
                       onClick={handleRequestOtp}
-                      className="rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                      className="rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                     >
-                      {otpSent ? 'Resend Code' : 'Send Code'}
+                      {resendIn > 0 ? `Wait ${resendIn}s` : otpSent ? 'Resend Code' : 'Send Code'}
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label htmlFor="otp-login-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
                     6-Digit OTP Code
                   </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="\d{6}"
-                    maxLength={6}
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="123456"
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm tracking-[0.3em] focus:border-blue-500 focus:outline-none"
-                  />
+                  <OtpInput id="otp-login-code" value={code} onChange={setCode} disabled={loading} />
                 </div>
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || code.length !== 6}
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60"
                 >
                   <span>{loading ? 'Verifying...' : 'Verify & Sign In'}</span>
@@ -540,6 +591,119 @@ export function AuthPages() {
                   <span>Activate Account & Sign In</span>
                 </button>
               </form>
+            )}
+
+            {/* 5. Student Self-Registration */}
+            {screen === 'signup' && (
+              signupStep === 'form' ? (
+                <form onSubmit={handleSignupSubmit} className="mt-6 space-y-3.5">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="signup-name" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Full Name
+                      </label>
+                      <input
+                        id="signup-name"
+                        name="fullName"
+                        type="text"
+                        required
+                        minLength={2}
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Asha Kulkarni"
+                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold text-slate-700">
+                        College Email
+                      </label>
+                      <input
+                        id="signup-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="asha@campusx.local"
+                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="signup-adm" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Admission No.
+                      </label>
+                      <input
+                        id="signup-adm"
+                        name="admissionNo"
+                        type="text"
+                        required
+                        minLength={2}
+                        value={admissionNo}
+                        onChange={(e) => setAdmissionNo(e.target.value)}
+                        placeholder="BCA-2026-042"
+                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="signup-roll" className="mb-1 block text-xs font-semibold text-slate-700">
+                        Roll No. (Optional)
+                      </label>
+                      <input
+                        id="signup-roll"
+                        name="rollNumber"
+                        type="text"
+                        value={rollNumber}
+                        onChange={(e) => setRollNumber(e.target.value)}
+                        placeholder="42"
+                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="signup-pw" className="mb-1 block text-xs font-semibold text-slate-700">
+                      Password (8–128 chars)
+                    </label>
+                    <input
+                      id="signup-pw"
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    <span>{loading ? 'Submitting...' : 'Register & Send Email OTP'}</span>
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleSignupVerify} className="mt-6 space-y-4">
+                  <p className="text-xs text-slate-600">
+                    Enter the 6-digit verification code sent to <strong>{email}</strong>.
+                  </p>
+                  <OtpInput id="signup-otp-code" value={code} onChange={setCode} disabled={loading} />
+                  <button
+                    type="submit"
+                    disabled={loading || code.length !== 6}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <span>{loading ? 'Verifying...' : 'Verify Email for Admin Approval'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </form>
+              )
             )}
           </div>
 
