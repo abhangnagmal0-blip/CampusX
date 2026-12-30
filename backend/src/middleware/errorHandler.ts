@@ -18,7 +18,14 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(err.status).json({ error: { code: 'BAD_REQUEST', message: 'Invalid request' } });
     return;
   }
-  // Unknown error: log the details on the server, tell the client nothing sensitive.
-  if (env.NODE_ENV !== 'test') console.error(err);
+  // Unknown error: log safe metadata on the server, tell the client nothing sensitive.
+  if (env.NODE_ENV !== 'test') {
+    console.error({
+      name: err?.name,
+      code: err?.code,
+      message: err?.message,
+      stack: env.NODE_ENV === 'development' ? err?.stack : undefined,
+    });
+  }
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong' } });
 };
