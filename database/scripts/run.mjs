@@ -30,7 +30,11 @@ if (!url) {
 const sqlFiles = (folder) =>
   fs.readdirSync(path.join(dbDir, folder)).filter((f) => f.endsWith('.sql')).sort();
 
-const client = new pg.Client({ connectionString: url });
+const needsSsl = /supabase\.(com|co)/i.test(url) || /sslmode=(require|prefer|verify-ca)/i.test(url);
+const client = new pg.Client({
+  connectionString: url,
+  ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+});
 
 async function migrate() {
   await client.query(`

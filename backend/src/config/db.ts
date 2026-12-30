@@ -3,7 +3,14 @@
 import { Pool, PoolClient } from 'pg';
 import { env } from './env';
 
-export const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+const needsSsl =
+  /supabase\.(com|co)/i.test(env.DATABASE_URL) || /sslmode=(require|prefer|verify-ca)/i.test(env.DATABASE_URL);
+
+export const pool = new Pool({
+  connectionString: env.DATABASE_URL,
+  max: 10,
+  ...(needsSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+});
 
 // Either the pool (single query) or a client inside a transaction. Repositories accept both,
 // so the same function works standalone or as part of a larger transaction.
