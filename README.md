@@ -1,11 +1,13 @@
 # CampusX: student ERP
 
+**Live Deployment:** https://campusx-delta.vercel.app
+
 Status: **Stage 1 (database), Stage 2 (authentication backend), and Stage 3 (frontend shell) are built.**
 
 Stack: PostgreSQL, Node.js (Express, TypeScript), Python (FastAPI), Vite + React + TypeScript + Tailwind.
 This repository contains the database (`database/`), authentication backend (`backend/`), and Stage 3 frontend (`frontend/`).
 
-## Run it on Windows + VS Code 
+## Run it on Windows + VS Code
 
 Prerequisites: Docker Desktop (running), Node.js 18 or newer.
 
