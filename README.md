@@ -5,7 +5,7 @@ Status: **Stage 1 (database), Stage 2 (authentication backend), and Stage 3 (fro
 Stack: PostgreSQL, Node.js (Express, TypeScript), Python (FastAPI), Vite + React + TypeScript + Tailwind.
 This repository contains the database (`database/`), authentication backend (`backend/`), and Stage 3 frontend (`frontend/`).
 
-## Run it on Windows + VS Code
+## Run it on Windows + VS Code 
 
 Prerequisites: Docker Desktop (running), Node.js 18 or newer.
 
