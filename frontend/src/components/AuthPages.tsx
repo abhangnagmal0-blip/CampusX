@@ -199,22 +199,22 @@ export function AuthPages() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F8FAFC] px-4 py-8">
-      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-float lg:grid-cols-12">
+    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-8">
+      <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-[#E7E2D8] bg-white shadow-float lg:grid-cols-12">
         {/* Left Navy Hero Brand Panel */}
-        <div className="hero-navy-banner relative flex flex-col justify-between p-8 text-white lg:col-span-5">
+        <div className="hero-emerald-banner relative flex flex-col justify-between p-8 text-white lg:col-span-5">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-blue-100">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#E6F2EE]">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               <span>Stage 3 UI Shell • Stage 2 Auth Ready</span>
             </div>
 
             <div className="mt-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-700 shadow">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#1B5E4A] shadow">
                 <ShieldCheck className="h-6 w-6" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E6F2EE]">
                   Student Operating System
                 </div>
                 <div className="text-2xl font-extrabold tracking-tight">CAMPUSX</div>
@@ -224,7 +224,7 @@ export function AuthPages() {
             <h1 className="mt-8 text-2xl font-bold leading-snug">
               One unified portal for Academics, Attendance & Placement Readiness.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-blue-100/85">
+            <p className="mt-3 text-sm leading-relaxed text-[#E6F2EE]/90">
               Sign in with your Demo College credentials against the Express + PostgreSQL Stage 2
               backend, or jump straight into the Stage 3 UI design preview below.
             </p>
@@ -233,14 +233,14 @@ export function AuthPages() {
           {/* Instant UI Preview Launcher (clearly separated from real backend login) */}
           <div className="mt-8 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#E6F2EE]">
                 Instant UI Design Preview
               </span>
-              <span className="rounded bg-violet-500/80 px-1.5 py-0.5 text-[10px] font-bold">
+              <span className="rounded bg-[#C85A32] px-1.5 py-0.5 text-[10px] font-bold">
                 No DB needed
               </span>
             </div>
-            <p className="mt-1 text-[11.5px] text-blue-100/80">
+            <p className="mt-1 text-[11.5px] text-[#E6F2EE]/85">
               Explore the dashboard shell for each role using sample Stage 3 data:
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -249,7 +249,7 @@ export function AuthPages() {
                   key={r.role}
                   type="button"
                   onClick={() => enterPreviewMode(r.role)}
-                  className="group rounded-xl border border-white/15 bg-white/10 p-2.5 text-left transition-all hover:bg-white hover:text-slate-900"
+                  className="group rounded-xl border border-white/15 bg-white/10 p-2.5 text-left transition-all hover:bg-white hover:text-[#1C1917]"
                 >
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span>{r.title}</span>
@@ -275,7 +275,7 @@ export function AuthPages() {
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : apiOnline === false
                       ? 'border-amber-200 bg-amber-50 text-amber-700'
-                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                      : 'border-[#E7E2D8] bg-[#FAF8F5] text-[#57534E]'
                 }`}
               >
                 <span
@@ -284,7 +284,7 @@ export function AuthPages() {
                       ? 'bg-emerald-500'
                       : apiOnline === false
                         ? 'bg-amber-500'
-                        : 'bg-slate-400'
+                        : 'bg-[#78716C]'
                   }`}
                 />
                 {apiOnline === true
@@ -296,7 +296,7 @@ export function AuthPages() {
             </div>
 
             {/* Auth Method Switcher */}
-            <div className="mt-7 grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <div className="mt-7 grid grid-cols-5 gap-1 rounded-xl bg-[#F2EFE9] p-1 text-xs font-semibold">
               {[
                 { id: 'login', label: 'Password' },
                 { id: 'otp', label: 'Email OTP' },
@@ -313,8 +313,8 @@ export function AuthPages() {
                   }}
                   className={`rounded-lg py-2 transition-all ${
                     screen === t.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-white text-[#1C1917] shadow-sm'
+                      : 'text-[#57534E] hover:text-[#1C1917]'
                   }`}
                 >
                   {t.label}
@@ -339,50 +339,50 @@ export function AuthPages() {
             {screen === 'login' && (
               <form onSubmit={handlePasswordLogin} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     Institutional Email
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="student@campusx.local"
-                      className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-4 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="h-11 w-full rounded-xl border border-[#E7E2D8] pl-10 pr-4 text-sm text-[#1C1917] focus:border-[#1B5E4A] focus:outline-none focus:ring-2 focus:ring-[#1B5E4A]/20"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-semibold text-slate-700">Password</label>
+                    <label className="text-xs font-semibold text-[#1C1917]">Password</label>
                     <button
                       type="button"
                       onClick={() => {
                         resetMessages();
                         setScreen('forgot');
                       }}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+                      className="text-xs font-semibold text-[#1B5E4A] hover:text-[#1B5E4A]"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative">
-                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="h-11 w-full rounded-xl border border-slate-200 pl-10 pr-11 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                      className="h-11 w-full rounded-xl border border-[#E7E2D8] pl-10 pr-11 text-sm text-[#1C1917] focus:border-[#1B5E4A] focus:outline-none focus:ring-2 focus:ring-[#1B5E4A]/20"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#57534E]"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -392,7 +392,7 @@ export function AuthPages() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#6D28D9] disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1B5E4A] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#144738] disabled:opacity-60"
                 >
                   <span>{loading ? 'Signing in...' : 'Sign In to CampusX'}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -400,7 +400,7 @@ export function AuthPages() {
 
                 {/* Demo credential quick-fill pills */}
                 <div className="pt-2">
-                  <div className="mb-1.5 text-[11px] font-medium text-slate-400">
+                  <div className="mb-1.5 text-[11px] font-medium text-[#78716C]">
                     Demo seed accounts (when backend + seed:demo are running):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -417,7 +417,7 @@ export function AuthPages() {
                           setEmail(d.email);
                           setPassword(d.pw);
                         }}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                        className="rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] hover:border-[#1B5E4A]/25 hover:bg-[#E6F2EE] hover:text-[#1B5E4A]"
                       >
                         Fill {d.label}
                       </button>
@@ -431,7 +431,7 @@ export function AuthPages() {
             {screen === 'otp' && (
               <form onSubmit={handleVerifyOtp} className="mt-6 space-y-4">
                 <div>
-                  <label htmlFor="otp-email" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label htmlFor="otp-email" className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     Registered Email
                   </label>
                   <div className="flex gap-2">
@@ -443,13 +443,13 @@ export function AuthPages() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-11 flex-1 rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                      className="h-11 flex-1 rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                     />
                     <button
                       type="button"
                       disabled={loading || resendIn > 0}
                       onClick={handleRequestOtp}
-                      className="rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                      className="rounded-xl border border-[#1B5E4A]/25 bg-[#E6F2EE] px-4 text-xs font-semibold text-[#1B5E4A] hover:bg-[#E6F2EE] disabled:opacity-50"
                     >
                       {resendIn > 0 ? `Wait ${resendIn}s` : otpSent ? 'Resend Code' : 'Send Code'}
                     </button>
@@ -457,7 +457,7 @@ export function AuthPages() {
                 </div>
 
                 <div>
-                  <label htmlFor="otp-login-code" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label htmlFor="otp-login-code" className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     6-Digit OTP Code
                   </label>
                   <OtpInput id="otp-login-code" value={code} onChange={setCode} disabled={loading} />
@@ -466,7 +466,7 @@ export function AuthPages() {
                 <button
                   type="submit"
                   disabled={loading || code.length !== 6}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] text-sm font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1B5E4A] text-sm font-semibold text-white hover:bg-[#144738] disabled:opacity-60"
                 >
                   <span>{loading ? 'Verifying...' : 'Verify & Sign In'}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -481,7 +481,7 @@ export function AuthPages() {
                 className="mt-6 space-y-4"
               >
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     Account Email
                   </label>
                   <input
@@ -489,14 +489,14 @@ export function AuthPages() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                   />
                 </div>
 
                 {resetSent && (
                   <>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                         6-Digit Reset Code
                       </label>
                       <input
@@ -507,11 +507,11 @@ export function AuthPages() {
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
                         placeholder="6-digit code from email"
-                        className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                         New Password (8–128 chars)
                       </label>
                       <input
@@ -520,7 +520,7 @@ export function AuthPages() {
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                   </>
@@ -529,7 +529,7 @@ export function AuthPages() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1B5E4A] text-sm font-semibold text-white hover:bg-[#144738] disabled:opacity-60"
                 >
                   <span>
                     {resetSent ? 'Update Password' : 'Send Password Reset Code'}
@@ -543,7 +543,7 @@ export function AuthPages() {
             {screen === 'invite' && (
               <form onSubmit={handleAcceptInvite} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     Invited Email
                   </label>
                   <input
@@ -551,11 +551,11 @@ export function AuthPages() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     6-Digit Invite Code
                   </label>
                   <input
@@ -566,11 +566,11 @@ export function AuthPages() {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="123456"
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                     Set New Password (8–128 chars)
                   </label>
                   <input
@@ -579,7 +579,7 @@ export function AuthPages() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-blue-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#E7E2D8] px-3.5 text-sm focus:border-[#1B5E4A] focus:outline-none"
                   />
                 </div>
                 <button
@@ -599,7 +599,7 @@ export function AuthPages() {
                 <form onSubmit={handleSignupSubmit} className="mt-6 space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="signup-name" className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label htmlFor="signup-name" className="mb-1 block text-xs font-semibold text-[#1C1917]">
                         Full Name
                       </label>
                       <input
@@ -611,11 +611,11 @@ export function AuthPages() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Asha Kulkarni"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-xl border border-[#E7E2D8] px-3 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label htmlFor="signup-email" className="mb-1 block text-xs font-semibold text-[#1C1917]">
                         College Email
                       </label>
                       <input
@@ -627,13 +627,13 @@ export function AuthPages() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="asha@campusx.local"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-xl border border-[#E7E2D8] px-3 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="signup-adm" className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label htmlFor="signup-adm" className="mb-1 block text-xs font-semibold text-[#1C1917]">
                         Admission No.
                       </label>
                       <input
@@ -645,11 +645,11 @@ export function AuthPages() {
                         value={admissionNo}
                         onChange={(e) => setAdmissionNo(e.target.value)}
                         placeholder="BCA-2026-042"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-xl border border-[#E7E2D8] px-3 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="signup-roll" className="mb-1 block text-xs font-semibold text-slate-700">
+                      <label htmlFor="signup-roll" className="mb-1 block text-xs font-semibold text-[#1C1917]">
                         Roll No. (Optional)
                       </label>
                       <input
@@ -659,12 +659,12 @@ export function AuthPages() {
                         value={rollNumber}
                         onChange={(e) => setRollNumber(e.target.value)}
                         placeholder="42"
-                        className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                        className="h-10 w-full rounded-xl border border-[#E7E2D8] px-3 text-sm focus:border-[#1B5E4A] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="signup-pw" className="mb-1 block text-xs font-semibold text-slate-700">
+                    <label htmlFor="signup-pw" className="mb-1 block text-xs font-semibold text-[#1C1917]">
                       Password (8–128 chars)
                     </label>
                     <input
@@ -676,13 +676,13 @@ export function AuthPages() {
                       minLength={8}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-blue-500 focus:outline-none"
+                      className="h-10 w-full rounded-xl border border-[#E7E2D8] px-3 text-sm focus:border-[#1B5E4A] focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1B5E4A] text-sm font-semibold text-white hover:bg-[#144738] disabled:opacity-60"
                   >
                     <UserPlus className="h-4 w-4" />
                     <span>{loading ? 'Submitting...' : 'Register & Send Email OTP'}</span>
@@ -690,7 +690,7 @@ export function AuthPages() {
                 </form>
               ) : (
                 <form onSubmit={handleSignupVerify} className="mt-6 space-y-4">
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#57534E]">
                     Enter the 6-digit verification code sent to <strong>{email}</strong>.
                   </p>
                   <OtpInput id="signup-otp-code" value={code} onChange={setCode} disabled={loading} />
@@ -707,7 +707,7 @@ export function AuthPages() {
             )}
           </div>
 
-          <div className="mt-8 border-t border-slate-100 pt-4 text-[11px] text-slate-400">
+          <div className="mt-8 border-t border-[#E7E2D8] pt-4 text-[11px] text-[#78716C]">
             Access tokens stay in memory; refresh tokens use httpOnly cookies (`cx_refresh`).
           </div>
         </div>

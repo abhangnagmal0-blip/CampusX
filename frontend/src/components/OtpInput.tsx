@@ -52,7 +52,7 @@ export function OtpInput({ id = 'otp-input', value, onChange, disabled }: OtpInp
               inputsRef.current[idx - 1]?.focus();
             }
           }}
-          className="h-11 w-full rounded-xl border border-slate-200 text-center text-base font-bold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="h-11 w-full rounded-lg border border-[#E7E2D8] bg-white text-center font-mono text-base font-bold text-[#1C1917]"
         />
       ))}
     </div>

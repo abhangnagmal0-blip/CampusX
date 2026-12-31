@@ -71,11 +71,11 @@ export function ChatbotWidget({ role }: { role: Role }) {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div className="fixed bottom-20 right-5 z-40 flex flex-col items-end gap-3 md:bottom-5">
       {/* Popover Chat Drawer */}
       {drawerOpen && (
-        <div className="w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-float sm:w-96">
-          <div className="flex items-center justify-between bg-[#6D28D9] px-4 py-3 text-white">
+        <div className="w-80 overflow-hidden rounded-xl border border-[#E7E2D8] bg-white shadow-float sm:w-96">
+          <div className="flex items-center justify-between bg-[#1B5E4A] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
               <span className="text-sm font-bold">CampusX Assistant</span>
@@ -83,6 +83,7 @@ export function ChatbotWidget({ role }: { role: Role }) {
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
+              aria-label="Close assistant"
               className="rounded-lg p-1 hover:bg-white/15"
             >
               <X className="h-4 w-4" />
@@ -95,8 +96,8 @@ export function ChatbotWidget({ role }: { role: Role }) {
                 key={idx}
                 className={`rounded-xl px-3 py-2 text-xs leading-relaxed ${
                   m.from === 'bot'
-                    ? 'bg-slate-100 text-slate-800'
-                    : 'ml-auto max-w-[85%] bg-[#7C3AED] text-white'
+                    ? 'bg-[#F2EFE9] text-[#1C1917]'
+                    : 'ml-auto max-w-[85%] bg-[#1B5E4A] text-white'
                 }`}
               >
                 {m.text}
@@ -104,13 +105,13 @@ export function ChatbotWidget({ role }: { role: Role }) {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-1.5 border-t border-slate-100 px-3 py-2">
+          <div className="flex flex-wrap gap-1.5 border-t border-[#E7E2D8] px-3 py-2">
             {QUICK_PROMPTS[role].map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => sendMessage(q)}
-                className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10.5px] font-semibold text-violet-700 hover:bg-violet-100"
+                className="rounded-full border border-[#1B5E4A]/20 bg-[#E6F2EE] px-2.5 py-1 text-[10.5px] font-semibold text-[#1B5E4A] hover:bg-[#1B5E4A] hover:text-white"
               >
                 {q}
               </button>
@@ -122,18 +123,19 @@ export function ChatbotWidget({ role }: { role: Role }) {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="flex items-center gap-2 border-t border-slate-100 p-2.5"
+            className="flex items-center gap-2 border-t border-[#E7E2D8] p-2.5"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask CampusX..."
-              className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-violet-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-[#E7E2D8] px-3 py-1.5 text-xs text-[#1C1917]"
             />
             <button
               type="submit"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7C3AED] text-white hover:bg-[#6D28D9]"
+              aria-label="Send message"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B5E4A] text-white hover:bg-[#144738]"
             >
               <Send className="h-3.5 w-3.5" />
             </button>
@@ -142,27 +144,25 @@ export function ChatbotWidget({ role }: { role: Role }) {
       )}
 
       <div className="flex items-end gap-3">
-        {/* Dismissible Announcement Toast matching screenshot */}
         {toastOpen && !drawerOpen && (
-          <div className="relative max-w-[230px] rounded-2xl border border-slate-200 bg-white p-3.5 pr-8 shadow-float">
+          <div className="relative hidden max-w-[230px] rounded-xl border border-[#E7E2D8] bg-white p-3.5 pr-8 shadow-float sm:block">
             <button
               type="button"
               onClick={() => setToastOpen(false)}
               aria-label="Dismiss chatbot notice"
-              className="absolute right-2.5 top-2.5 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-2.5 top-2.5 rounded p-0.5 text-[#78716C] hover:bg-[#EAE5DC] hover:text-[#1C1917]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
-            <div className="text-[12.5px] font-bold text-slate-900">
-              Announcing our new Chatbot!
+            <div className="text-[12.5px] font-bold text-[#1C1917]">
+              CampusX Assistant
             </div>
-            <p className="mt-1 text-[11px] leading-snug text-slate-500">
-              Try out the CampusX assistant for attendance & academic queries.
+            <p className="mt-1 text-[11px] leading-snug text-[#57534E]">
+              Ask about attendance rules, auth endpoints, or deadlines.
             </p>
           </div>
         )}
 
-        {/* Purple Circular FAB */}
         <button
           type="button"
           onClick={() => {
@@ -170,7 +170,7 @@ export function ChatbotWidget({ role }: { role: Role }) {
             setToastOpen(false);
           }}
           aria-label="Toggle CampusX Assistant"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#6D28D9] text-white shadow-float transition-transform hover:scale-105 hover:bg-[#5B21B6]"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1B5E4A] text-white shadow-float transition-transform hover:scale-105 hover:bg-[#144738]"
         >
           <MessageCircle className="h-5 w-5" />
         </button>

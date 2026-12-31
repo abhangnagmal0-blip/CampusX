@@ -104,8 +104,9 @@ export function Sidebar({
 
   return (
     <aside
-      className={`relative z-30 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 ${
-        expanded ? 'w-[252px]' : 'w-[68px]'
+      aria-label="Primary workspace navigation"
+      className={`relative z-30 flex h-screen shrink-0 flex-col border-r border-[#E7E2D8] bg-white transition-all duration-200 ${
+        expanded ? 'w-[256px]' : 'w-[72px]'
       }`}
     >
       {/* Top logo + collapse toggle */}
@@ -127,7 +128,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleExpand}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#57534E] transition-colors hover:bg-[#EAE5DC] hover:text-[#1C1917]"
             title="Collapse sidebar"
           >
             <PanelLeft className="h-[18px] w-[18px]" />
@@ -141,7 +142,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleExpand}
-            className="mx-auto flex h-9 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="mx-auto flex h-9 w-10 items-center justify-center rounded-lg text-[#57534E] transition-colors hover:bg-[#EAE5DC] hover:text-[#1C1917]"
             title="Expand sidebar"
             aria-label="Expand sidebar"
           >
@@ -154,20 +155,20 @@ export function Sidebar({
       <div className="px-3 pb-3">
         {expanded ? (
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-full rounded-lg border border-[#E7E2D8] bg-[#FAF8F5] pl-9 pr-3 text-sm text-[#1C1917] placeholder:text-[#78716C]"
             />
           </div>
         ) : (
           <button
             type="button"
             onClick={onToggleExpand}
-            className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg text-[#57534E] transition-colors hover:bg-[#EAE5DC] hover:text-[#1C1917]"
             title="Expand sidebar & search"
           >
             <Search className="h-[18px] w-[18px]" />
@@ -186,12 +187,12 @@ export function Sidebar({
           const isCollapsed = collapsedSections[section.id];
 
           return (
-            <div key={section.id} className={idx > 0 ? 'border-t border-slate-100 pt-3' : ''}>
+            <div key={section.id} className={idx > 0 ? 'border-t border-[#E7E2D8] pt-3' : ''}>
               {expanded && section.title && (
                 <button
                   type="button"
                   onClick={() => section.collapsible && toggleSection(section.id)}
-                  className="mb-1.5 flex w-full items-center justify-between px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600"
+                  className="mb-1.5 flex w-full items-center justify-between px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#78716C] hover:text-[#57534E]"
                 >
                   <span>{section.title}</span>
                   {section.collapsible &&
@@ -215,19 +216,19 @@ export function Sidebar({
                         type="button"
                         onClick={() => onSelectNav(item.id)}
                         title={!expanded ? item.label : undefined}
-                        className={`group relative flex w-full items-center rounded-xl text-left text-[13.5px] transition-all ${
+                        className={`group relative flex w-full items-center rounded-lg text-left text-[13.5px] transition-colors ${
                           expanded ? 'gap-3 px-3 py-2' : 'mx-auto h-10 w-10 justify-center'
                         } ${
                           isActive
-                            ? 'bg-[#EFF6FF] font-semibold text-[#1D4ED8] ring-1 ring-blue-100'
-                            : 'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                            ? 'bg-[#E6F2EE] font-semibold text-[#1B5E4A] ring-1 ring-[#1B5E4A]/15'
+                            : 'font-medium text-[#57534E] hover:bg-[#EAE5DC] hover:text-[#1C1917]'
                         }`}
                       >
                         <Icon
                           className={`h-[18px] w-[18px] shrink-0 ${
                             isActive
-                              ? 'text-[#1D4ED8]'
-                              : 'text-slate-500 group-hover:text-slate-700'
+                              ? 'text-[#1B5E4A]'
+                              : 'text-[#57534E] group-hover:text-[#1C1917]'
                           }`}
                         />
 
@@ -235,28 +236,28 @@ export function Sidebar({
                           <>
                             <span className="flex-1 truncate">{item.label}</span>
                             {item.badge && item.badgeVariant === 'count' && (
-                              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C85A32] px-1 font-mono text-[10px] font-bold text-white">
                                 {item.badge}
                               </span>
                             )}
                             {item.badge && item.badgeVariant === 'new' && (
-                              <span className="rounded-full border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-rose-500">
+                              <span className="rounded-full border border-[#C85A32]/25 bg-[#FAEDE8] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#C85A32]">
                                 {item.badge}
                               </span>
                             )}
                             {item.badge && item.badgeVariant === 'live' && (
-                              <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none text-rose-600">
+                              <span className="rounded border border-[#BE123C]/25 bg-[#FFE4E6] px-1.5 py-0.5 text-[9.5px] font-bold leading-none text-[#BE123C]">
                                 {item.badge}
                               </span>
                             )}
                             {item.external && (
-                              <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                              <ExternalLink className="h-3.5 w-3.5 text-[#78716C]" />
                             )}
                           </>
                         )}
 
                         {!expanded && item.badge && item.badgeVariant === 'count' && (
-                          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[9.5px] font-bold text-white ring-2 ring-white">
+                          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C85A32] px-1 font-mono text-[9.5px] font-bold text-white ring-2 ring-white">
                             {item.badge}
                           </span>
                         )}
@@ -271,30 +272,30 @@ export function Sidebar({
       </nav>
 
       {/* Bottom pinned profile card + popover */}
-      <div className="relative border-t border-slate-200 p-2.5">
+      <div className="relative border-t border-[#E7E2D8] p-2.5">
         {profileMenuOpen && (
-          <div className="absolute bottom-[68px] left-2.5 z-50 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-float">
-            <div className="border-b border-slate-100 pb-2.5">
-              <div className="text-xs font-semibold text-slate-900">{user.fullName}</div>
-              <div className="truncate text-[11px] text-slate-500">{user.email}</div>
+          <div className="absolute bottom-[68px] left-2.5 z-50 w-64 rounded-xl border border-[#E7E2D8] bg-white p-3 shadow-float">
+            <div className="border-b border-[#E7E2D8] pb-2.5">
+              <div className="text-xs font-semibold text-[#1C1917]">{user.fullName}</div>
+              <div className="truncate text-[11px] text-[#57534E]">{user.email}</div>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {user.roles.map((r) => (
                   <span
                     key={r}
-                    className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700"
+                    className="rounded-full bg-[#E6F2EE] px-2 py-0.5 text-[10px] font-semibold text-[#1B5E4A]"
                   >
                     {r}
                   </span>
                 ))}
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                  {mode === 'authenticated' ? 'Live Auth' : 'Stage 3 Preview'}
+                <span className="rounded-full bg-[#F2EFE9] px-2 py-0.5 text-[10px] font-medium text-[#57534E]">
+                  {mode === 'authenticated' ? 'Live Auth' : 'Preview Mode'}
                 </span>
               </div>
             </div>
 
             {(mode === 'preview' || user.roles.length > 1) && (
-              <div className="border-b border-slate-100 py-2">
-                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="border-b border-[#E7E2D8] py-2">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#78716C]">
                   {mode === 'preview' ? 'Preview Role Workspace' : 'Switch Active Role'}
                 </div>
                 <div className="grid grid-cols-2 gap-1">
@@ -308,8 +309,8 @@ export function Sidebar({
                       }}
                       className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                         activeRole === role
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                          ? 'bg-[#1B5E4A] text-white'
+                          : 'bg-[#F2EFE9] text-[#57534E] hover:bg-[#EAE5DC]'
                       }`}
                     >
                       {role}
@@ -327,9 +328,9 @@ export function Sidebar({
                     setProfileMenuOpen(false);
                     onOpenChangePassword();
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F2EFE9]"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-slate-500" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#57534E]" />
                   Change Password
                 </button>
               )}
@@ -339,7 +340,7 @@ export function Sidebar({
                   setProfileMenuOpen(false);
                   onSignOut();
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#BE123C] hover:bg-[#FFE4E6]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 {mode === 'authenticated' ? 'Sign Out' : 'Exit Preview / Sign In'}
@@ -351,23 +352,23 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setProfileMenuOpen((v) => !v)}
-          className={`flex w-full items-center rounded-xl p-1.5 transition-colors hover:bg-slate-50 ${
+          className={`flex w-full items-center rounded-lg p-1.5 transition-colors hover:bg-[#EAE5DC] ${
             expanded ? 'gap-2.5' : 'justify-center'
           }`}
           title={user.fullName}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-xs font-bold text-white shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1B5E4A] text-xs font-bold text-[#FAF8F5] shadow-card">
             {initials || 'CX'}
           </div>
           {expanded && (
             <>
               <div className="min-w-0 flex-1 text-left">
-                <div className="truncate text-[13px] font-semibold text-slate-900">
+                <div className="truncate text-[13px] font-semibold text-[#1C1917]">
                   {user.fullName}
                 </div>
-                <div className="truncate text-[11px] text-slate-500">{roleSubtitle}</div>
+                <div className="truncate text-[11px] text-[#57534E]">{roleSubtitle}</div>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#78716C]" />
             </>
           )}
         </button>

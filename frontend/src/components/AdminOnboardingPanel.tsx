@@ -98,12 +98,12 @@ export function AdminOnboardingPanel() {
   return (
     <div className="mb-6 space-y-4">
       {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-[#BE123C]/20 bg-[#FFE4E6] px-4 py-2.5 text-xs font-medium text-[#BE123C]">
           {errorMsg}
         </div>
       )}
       {statusMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-[#15803D]/20 bg-[#DCFCE7] px-4 py-2.5 text-xs font-medium text-[#15803D]">
           <CheckCircle2 className="h-4 w-4" />
           <span>{statusMsg}</span>
         </div>
@@ -111,19 +111,19 @@ export function AdminOnboardingPanel() {
 
       {/* Pending Self-Registered Students */}
       {pendingUsers.length > 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
-          <h4 className="text-sm font-bold text-slate-900">
+        <div className="rounded-xl border border-[#B45309]/25 bg-[#FEF3C7]/60 p-5">
+          <h4 className="font-display text-sm font-bold text-[#1C1917]">
             Pending Student Registrations ({pendingUsers.length})
           </h4>
           <div className="mt-3 space-y-2">
             {pendingUsers.map((u) => (
               <div
                 key={u.membership_id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E7E2D8] bg-white px-4 py-3"
               >
                 <div>
-                  <div className="text-sm font-bold text-slate-900">{u.full_name}</div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-sm font-bold text-[#1C1917]">{u.full_name}</div>
+                  <div className="text-xs text-[#57534E]">
                     {u.email} • Adm: {u.admission_no ?? '—'} • Email Verified:{' '}
                     {u.email_verified_at ? 'Yes' : 'No'}
                   </div>
@@ -133,7 +133,7 @@ export function AdminOnboardingPanel() {
                     type="button"
                     disabled={busy}
                     onClick={() => handlePendingDecision(u.membership_id, 'APPROVED')}
-                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#166534]"
                   >
                     <UserCheck className="h-3.5 w-3.5" />
                     Approve
@@ -142,7 +142,7 @@ export function AdminOnboardingPanel() {
                     type="button"
                     disabled={busy}
                     onClick={() => handlePendingDecision(u.membership_id, 'REJECTED')}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#BE123C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9F1239]"
                   >
                     <XCircle className="h-3.5 w-3.5" />
                     Reject
@@ -156,9 +156,9 @@ export function AdminOnboardingPanel() {
 
       {/* Invite Single User + Bulk CSV */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <form onSubmit={handleInvite} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <UserPlus className="h-4 w-4 text-blue-600" />
+        <form onSubmit={handleInvite} className="rounded-xl border border-[#E7E2D8] bg-white p-5 shadow-card">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#1C1917]">
+            <UserPlus className="h-4 w-4 text-[#1B5E4A]" />
             <span>Invite Single User (Email OTP)</span>
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -168,7 +168,7 @@ export function AdminOnboardingPanel() {
               placeholder="Full Name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+              className="h-10 rounded-lg border border-[#E7E2D8] px-3 text-xs text-[#1C1917]"
             />
             <input
               type="email"
@@ -176,12 +176,12 @@ export function AdminOnboardingPanel() {
               placeholder="Institutional Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+              className="h-10 rounded-lg border border-[#E7E2D8] px-3 text-xs text-[#1C1917]"
             />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as Role)}
-              className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+              className="h-10 rounded-lg border border-[#E7E2D8] px-3 text-xs text-[#1C1917]"
             >
               <option value="STUDENT">STUDENT</option>
               <option value="TEACHER">TEACHER</option>
@@ -194,7 +194,7 @@ export function AdminOnboardingPanel() {
                 placeholder="Admission No. (optional)"
                 value={admissionNo}
                 onChange={(e) => setAdmissionNo(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+                className="h-10 rounded-lg border border-[#E7E2D8] px-3 text-xs text-[#1C1917]"
               />
             ) : (
               <input
@@ -202,35 +202,35 @@ export function AdminOnboardingPanel() {
                 placeholder="Staff Code (optional)"
                 value={staffCode}
                 onChange={(e) => setStaffCode(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 px-3 text-xs"
+                className="h-10 rounded-lg border border-[#E7E2D8] px-3 text-xs text-[#1C1917]"
               />
             )}
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="mt-3 rounded-lg bg-[#1B5E4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#144738] disabled:opacity-50"
           >
             Send Invite OTP
           </button>
         </form>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <FileSpreadsheet className="h-4 w-4 text-violet-600" />
+        <div className="rounded-xl border border-[#E7E2D8] bg-white p-5 shadow-card">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#1C1917]">
+            <FileSpreadsheet className="h-4 w-4 text-[#C85A32]" />
             <span>Bulk Student CSV Import</span>
           </div>
           <textarea
             rows={3}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="mt-3 w-full rounded-lg border border-slate-200 p-2.5 font-mono text-[11px]"
+            className="mt-3 w-full rounded-lg border border-[#E7E2D8] p-2.5 font-mono text-[11px] text-[#1C1917]"
           />
           <button
             type="button"
             disabled={busy}
             onClick={handleCsvImport}
-            className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+            className="mt-2 rounded-lg bg-[#C85A32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A84824] disabled:opacity-50"
           >
             Import & Send Invites
           </button>

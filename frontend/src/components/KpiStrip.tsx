@@ -15,7 +15,7 @@ interface KpiItem {
   label: string;
   value: string;
   sub: string;
-  tone: 'emerald' | 'blue' | 'violet' | 'amber';
+  tone: 'emerald' | 'terracotta' | 'ochre' | 'amber';
   targetView: string;
   icon: 'attendance' | 'marks' | 'tasks' | 'term' | 'users' | 'alerts' | 'approvals';
 }
@@ -36,7 +36,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'CIE Average',
       value: '18.2 / 20',
       sub: 'Across 4 subjects',
-      tone: 'blue',
+      tone: 'terracotta',
       targetView: 'marks',
       icon: 'marks',
     },
@@ -54,7 +54,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'Current Term',
       value: 'Sem 2 • Div A',
       sub: 'Even Term 2026-27',
-      tone: 'violet',
+      tone: 'ochre',
       targetView: 'timetable',
       icon: 'term',
     },
@@ -65,7 +65,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'Lectures Today',
       value: '3 Classes',
       sub: 'Next: DBMS (CS-201)',
-      tone: 'blue',
+      tone: 'terracotta',
       targetView: 'rollcall',
       icon: 'term',
     },
@@ -92,7 +92,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'CIE Grading',
       value: '58 / 62',
       sub: '4 marks pending entry',
-      tone: 'violet',
+      tone: 'ochre',
       targetView: 'marks',
       icon: 'marks',
     },
@@ -121,7 +121,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'CIE Lock Status',
       value: '4 / 6 Locked',
       sub: 'Sem 2 internal sets',
-      tone: 'blue',
+      tone: 'terracotta',
       targetView: 'marks',
       icon: 'marks',
     },
@@ -130,7 +130,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'At-Risk Watchlist',
       value: '14 Students',
       sub: 'Below 75% threshold',
-      tone: 'violet',
+      tone: 'ochre',
       targetView: 'atrisk',
       icon: 'alerts',
     },
@@ -141,7 +141,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'Active Members',
       value: '642',
       sub: 'Students, Faculty & HODs',
-      tone: 'blue',
+      tone: 'terracotta',
       targetView: 'users',
       icon: 'users',
     },
@@ -150,7 +150,7 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
       label: 'Active Divisions',
       value: '12 Sections',
       sub: 'BCA Sem 2, 4, 6',
-      tone: 'violet',
+      tone: 'ochre',
       targetView: 'timetable',
       icon: 'term',
     },
@@ -176,10 +176,10 @@ const ROLE_KPIS: Record<Role, KpiItem[]> = {
 };
 
 const TONE_CLASSES: Record<KpiItem['tone'], { bg: string; text: string; ring: string }> = {
-  emerald: { bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-100' },
-  blue: { bg: 'bg-blue-50', text: 'text-blue-700', ring: 'ring-blue-100' },
-  violet: { bg: 'bg-violet-50', text: 'text-violet-700', ring: 'ring-violet-100' },
-  amber: { bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-100' },
+  emerald: { bg: 'bg-[#E6F2EE]', text: 'text-[#1B5E4A]', ring: 'ring-[#1B5E4A]/15' },
+  terracotta: { bg: 'bg-[#FAEDE8]', text: 'text-[#C85A32]', ring: 'ring-[#C85A32]/15' },
+  ochre: { bg: 'bg-[#F5EFE0]', text: 'text-[#7A6329]', ring: 'ring-[#7A6329]/15' },
+  amber: { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', ring: 'ring-[#B45309]/15' },
 };
 
 function renderIcon(icon: KpiItem['icon'], className: string) {
@@ -220,18 +220,18 @@ export function KpiStrip({ role, onNavigate }: KpiStripProps) {
             key={item.id}
             type="button"
             onClick={() => onNavigate(item.targetView)}
-            className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-card transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+            className="group flex flex-col justify-between rounded-xl border border-[#E7E2D8] bg-white p-4 text-left shadow-card transition-colors hover:bg-[#FAF8F5]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11.5px] font-semibold text-slate-500">{item.label}</span>
+              <span className="text-[11.5px] font-semibold text-[#57534E]">{item.label}</span>
               <span className={`flex h-7 w-7 items-center justify-center rounded-lg ring-1 ${tone.bg} ${tone.text} ${tone.ring}`}>
                 {renderIcon(item.icon, 'h-3.5 w-3.5')}
               </span>
             </div>
-            <div className="mt-2 text-[20px] font-extrabold tracking-tight text-slate-900">
+            <div className="mt-2 font-mono text-[20px] font-bold tabular-nums tracking-tight text-[#1C1917]">
               {item.value}
             </div>
-            <div className="mt-1 truncate text-[11px] font-medium text-slate-500 group-hover:text-slate-700">
+            <div className="mt-1 truncate text-[11px] font-medium text-[#78716C] group-hover:text-[#57534E]">
               {item.sub}
             </div>
           </button>

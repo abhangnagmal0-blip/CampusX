@@ -3,58 +3,72 @@
 @tailwind utilities;
 
 :root {
-  /* Grounded Design Tokens (Reference Screenshots + CampusX UI/UX Spec) */
-  --cx-canvas: #f8fafc;
+  --cx-canvas: #faf8f5;
   --cx-surface: #ffffff;
-  --cx-surface-muted: #f1f5f9;
-  --cx-border: #e2e8f0;
-  --cx-border-subtle: #edf2f7;
+  --cx-surface-muted: #f2efe9;
+  --cx-surface-hover: #eae5dc;
+  --cx-border: #e7e2d8;
 
-  --cx-text-primary: #0f172a;
-  --cx-text-secondary: #475569;
-  --cx-text-muted: #94a3b8;
+  --cx-text-primary: #1c1917;
+  --cx-text-secondary: #57534e;
+  --cx-text-muted: #78716c;
 
-  --cx-navy-deep: #132864;
-  --cx-navy-mid: #1a378a;
-  --cx-royal-blue: #1d4ed8;
-  --cx-blue-soft: #eff6ff;
-  --cx-violet-cta: #7c3aed;
-  --cx-violet-hover: #6d28d9;
-  --cx-cyan: #0ea5e9;
-  --cx-mint: #10b981;
-  --cx-amber: #f59e0b;
-  --cx-rose: #f43f5e;
+  --cx-brand: #1b5e4a;
+  --cx-brand-hover: #144738;
+  --cx-brand-tint: #e6f2ee;
 
-  --cx-radius-card: 16px;
-  --cx-radius-inner: 12px;
-  --cx-radius-pill: 9999px;
+  --cx-accent: #c85a32;
+  --cx-accent-hover: #a84824;
+  --cx-accent-tint: #faede8;
 }
 
 @layer base {
   html,
   body {
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--cx-canvas);
     color: var(--cx-text-primary);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E4A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5];
   }
 }
 
 .schedule-pastel-header {
-  background: linear-gradient(
-    90deg,
-    #eaf2ff 0%,
-    #e2f7eb 48%,
-    #d6f5d6 68%,
-    #d4d8f7 100%
-  );
+  background: linear-gradient(90deg, #e6f2ee 0%, #f2efe9 55%, #faede8 100%);
 }
 
-.hero-navy-banner {
-  background: linear-gradient(105deg, #132864 0%, #1a378a 52%, #1d409e 100%);
+.hero-emerald-banner {
+  background: linear-gradient(110deg, #144738 0%, #1b5e4a 58%, #256e58 100%);
 }
 
-.promo-soft-gradient {
-  background: linear-gradient(135deg, #ffffff 35%, #eef4ff 100%);
+.promo-warm-gradient {
+  background: linear-gradient(135deg, #ffffff 35%, #f5efe0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -67,10 +81,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d6d0c4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a8a29e;
 }

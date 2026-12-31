@@ -258,28 +258,28 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E2D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#FAF8F5]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Home
         </button>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
+        <span className="rounded-full border border-[#E7E2D8] bg-white px-3 py-1 text-[11px] font-semibold text-[#57534E]">
           {role} Workspace
         </span>
       </div>
 
       {/* Attendance View */}
       {viewId === 'attendance' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               INSTITUTION RULE • 75% MINIMUM ATTENDANCE
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
               Subject-Wise Attendance Breakdown
             </h3>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {[
               { code: 'CS-201', name: 'Database Management Systems', pct: 88, attended: 22, total: 25 },
               { code: 'CS-202', name: 'Operating Systems', pct: 84, attended: 21, total: 25 },
@@ -288,14 +288,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             ].map((s) => (
               <div key={s.code} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div>
-                  <div className="text-xs font-bold text-slate-400">{s.code}</div>
-                  <div className="text-sm font-bold text-slate-900">{s.name}</div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs font-bold text-[#78716C]">{s.code}</div>
+                  <div className="text-sm font-bold text-[#1C1917]">{s.name}</div>
+                  <div className="text-xs text-[#57534E]">
                     {s.attended} / {s.total} lectures marked PRESENT
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-32 overflow-hidden rounded-full bg-slate-100">
+                  <div className="w-32 overflow-hidden rounded-full bg-[#F2EFE9]">
                     <div
                       className={`h-2 rounded-full ${
                         s.pct >= 75 ? 'bg-emerald-500' : 'bg-amber-500'
@@ -321,25 +321,25 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Teacher 1-Click Roll Call */}
       {viewId === 'rollcall' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-6 py-5">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                 SUB-MINUTE ROLL CALL • BCA SEM 2 DIV A
               </div>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">
+              <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
                 DBMS (CS-201) — Tap Only Absentees
               </h3>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78716C]" />
                 <input
                   type="text"
                   value={rollSearch}
                   onChange={(e) => setRollSearch(e.target.value)}
                   placeholder="Filter roll or name..."
-                  className="h-8 rounded-xl border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                  className="h-8 rounded-xl border border-[#E7E2D8] bg-white pl-8 pr-3 text-xs text-[#1C1917] focus:border-[#1B5E4A] focus:outline-none"
                 />
               </div>
               <button
@@ -354,14 +354,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               </button>
             </div>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {filteredRoster.map((st) => (
               <div key={st.roll} className="flex items-center justify-between py-3.5">
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">
+                  <div className="text-sm font-semibold text-[#1C1917]">
                     Roll #{st.roll} • {st.name}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#57534E]">
                     Overall attendance:{' '}
                     <span className={st.pct < 75 ? 'font-bold text-amber-600' : ''}>{st.pct}%</span>
                   </div>
@@ -385,15 +385,15 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-            <span className="text-xs font-semibold text-slate-600">
+          <div className="flex items-center justify-between border-t border-[#E7E2D8] bg-[#FAF8F5]/70 px-6 py-4">
+            <span className="text-xs font-semibold text-[#57534E]">
               {rollCallRoster.filter((s) => s.present).length} Present •{' '}
               {rollCallRoster.filter((s) => !s.present).length} Absent
             </span>
             <button
               type="button"
               onClick={() => setRollSaved(true)}
-              className="rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9]"
+              className="rounded-xl bg-[#1B5E4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#144738]"
             >
               {rollSaved ? 'Session Saved ✓' : 'Save Attendance Session'}
             </button>
@@ -403,17 +403,17 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* CIE & Practical Marks (Role-aware: Teacher Grid / Student Breakdown / HOD Lock Status) */}
       {viewId === 'marks' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-6 py-5">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                 {role === 'TEACHER'
                   ? 'CIE MARKS GRID • DBMS (CS-201)'
                   : role === 'HOD'
                     ? 'DEPARTMENT CIE LOCK STATUS'
                     : 'TRANSPARENT INTERNAL ASSESSMENT'}
               </div>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">
+              <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
                 {role === 'TEACHER'
                   ? 'CIE Test-1 Marks Entry (Max: 20)'
                   : role === 'HOD'
@@ -431,7 +431,7 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold ring-1 ${
                   cieLocked
                     ? 'bg-amber-50 text-amber-800 ring-amber-200'
-                    : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
+                    : 'bg-white text-[#1C1917] ring-[#E7E2D8] hover:bg-[#FAF8F5]'
                 }`}
               >
                 {cieLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
@@ -442,14 +442,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
           {role === 'TEACHER' ? (
             <>
-              <div className="divide-y divide-slate-100 px-6">
+              <div className="divide-y divide-[#E7E2D8] px-6">
                 {cieMarks.map((m) => {
                   const num = Number(m.score);
                   const invalid = m.score !== '' && (Number.isNaN(num) || num < 0 || num > m.max);
                   return (
                     <div key={m.roll} className="flex items-center justify-between gap-4 py-3.5">
                       <div>
-                        <div className="text-sm font-semibold text-slate-900">
+                        <div className="text-sm font-semibold text-[#1C1917]">
                           Roll #{m.roll} • {m.name}
                         </div>
                         {invalid && (
@@ -475,31 +475,31 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                           className={`h-9 w-20 rounded-xl border px-2.5 text-center text-sm font-bold focus:outline-none ${
                             invalid
                               ? 'border-rose-400 bg-rose-50 text-rose-700'
-                              : 'border-slate-200 bg-slate-50 text-slate-900 focus:border-blue-500 focus:bg-white'
+                              : 'border-[#E7E2D8] bg-[#FAF8F5] text-[#1C1917] focus:border-[#1B5E4A] focus:bg-white'
                           } disabled:opacity-60`}
                         />
-                        <span className="text-xs font-semibold text-slate-400">/ {m.max}</span>
+                        <span className="text-xs font-semibold text-[#78716C]">/ {m.max}</span>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
-                <span className="text-xs font-medium text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E7E2D8] bg-[#FAF8F5]/70 px-6 py-4">
+                <span className="text-xs font-medium text-[#57534E]">
                   {marksSavedMsg ?? 'Database rule: marks above max_marks are automatically rejected.'}
                 </span>
                 <button
                   type="button"
                   disabled={cieLocked || cieMarks.some((m) => Number(m.score) > m.max || Number(m.score) < 0)}
                   onClick={() => setMarksSavedMsg('CIE-1 marks validated & saved ✓')}
-                  className="rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-50"
+                  className="rounded-xl bg-[#1B5E4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#144738] disabled:opacity-50"
                 >
                   Save Marks
                 </button>
               </div>
             </>
           ) : (
-            <div className="divide-y divide-slate-100 px-6">
+            <div className="divide-y divide-[#E7E2D8] px-6">
               {[
                 { subject: 'DBMS (CS-201)', component: 'CIE Test-1', obtained: 18.5, max: 20, status: 'LOCKED' },
                 { subject: 'DBMS (CS-201)', component: 'Lab Practical-1', obtained: 23, max: 25, status: 'OPEN' },
@@ -508,17 +508,17 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               ].map((row, idx) => (
                 <div key={idx} className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <div>
-                    <div className="text-xs font-bold text-slate-400">{row.subject}</div>
-                    <div className="text-sm font-bold text-slate-900">{row.component}</div>
+                    <div className="text-xs font-bold text-[#78716C]">{row.subject}</div>
+                    <div className="text-sm font-bold text-[#1C1917]">{row.component}</div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-extrabold text-slate-900">
-                      {row.obtained} <span className="font-medium text-slate-400">/ {row.max}</span>
+                    <span className="text-sm font-extrabold text-[#1C1917]">
+                      {row.obtained} <span className="font-medium text-[#78716C]">/ {row.max}</span>
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
                         row.status === 'LOCKED'
-                          ? 'bg-slate-100 text-slate-700'
+                          ? 'bg-[#F2EFE9] text-[#1C1917]'
                           : 'bg-emerald-50 text-emerald-700'
                       }`}
                     >
@@ -535,27 +535,27 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Assignments Tracker */}
       {viewId === 'assignments' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               DEADLINE RADAR • TIMESTAMPED SUBMISSIONS
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">Assignments & Lab Submissions</h3>
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">Assignments & Lab Submissions</h3>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {assignments.map((a) => (
               <div key={a.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-400">{a.subject}</span>
+                    <span className="text-xs font-bold text-[#78716C]">{a.subject}</span>
                     {a.urgent && a.status === 'PENDING' && (
                       <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-600">
                         Urgent
                       </span>
                     )}
                   </div>
-                  <div className="text-sm font-bold text-slate-900">{a.title}</div>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <div className="text-sm font-bold text-[#1C1917]">{a.title}</div>
+                  <div className="flex items-center gap-1.5 text-xs text-[#57534E]">
                     <Clock className="h-3.5 w-3.5" />
                     <span>
                       {a.status === 'SUBMITTED'
@@ -576,7 +576,7 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                         ),
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E4A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#144738]"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     Submit PDF
@@ -595,15 +595,15 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Events, Notices & Notifications */}
       {(viewId === 'events' || viewId === 'notifications') && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-6 py-5">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                 VERIFIED CAMPUS BROADCASTS
               </div>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">Events & Official Notices</h3>
+              <h3 className="mt-1 text-lg font-bold text-[#1C1917]">Events & Official Notices</h3>
             </div>
-            <div className="flex items-center gap-1 rounded-xl bg-white/80 p-1 ring-1 ring-slate-200">
+            <div className="flex items-center gap-1 rounded-xl bg-white/80 p-1 ring-1 ring-[#E7E2D8]">
               {(['ALL', 'URGENT', 'EVENT', 'NOTICE'] as const).map((f) => (
                 <button
                   key={f}
@@ -611,8 +611,8 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                   onClick={() => setNoticeFilter(f)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                     noticeFilter === f
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'bg-[#1C1917] text-white'
+                      : 'text-[#57534E] hover:bg-[#F2EFE9]'
                   }`}
                 >
                   {f}
@@ -620,12 +620,12 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               ))}
             </div>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {noticesList.map((n) => (
               <div key={n.id} className="space-y-1.5 py-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                    <Bell className="h-4 w-4 text-violet-600" />
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1C1917]">
+                    <Bell className="h-4 w-4 text-[#C85A32]" />
                     {n.title}
                   </span>
                   <span
@@ -633,15 +633,15 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                       n.kind === 'URGENT'
                         ? 'bg-rose-50 text-rose-700'
                         : n.kind === 'EVENT'
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-[#E6F2EE] text-[#1B5E4A]'
+                          : 'bg-[#F2EFE9] text-[#1C1917]'
                     }`}
                   >
                     {n.kind}
                   </span>
                 </div>
-                <div className="text-xs font-medium text-slate-400">{n.meta}</div>
-                <p className="text-xs leading-relaxed text-slate-600">{n.body}</p>
+                <div className="text-xs font-medium text-[#78716C]">{n.meta}</div>
+                <p className="text-xs leading-relaxed text-[#57534E]">{n.body}</p>
               </div>
             ))}
           </div>
@@ -650,13 +650,13 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* My Journey: Semester-by-Semester Progress & Improvements */}
       {viewId === 'journey' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-6 py-5">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                 ACADEMIC PROGRESSION • BCA (SEM 1 → SEM 6)
               </div>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">
+              <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
                 My Journey & Semester Improvements
               </h3>
             </div>
@@ -666,41 +666,41 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
           </div>
 
           {/* Improvement Highlights */}
-          <div className="grid grid-cols-1 gap-3 border-b border-slate-100 bg-slate-50/50 p-6 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-semibold text-slate-500">Attendance Growth</div>
+          <div className="grid grid-cols-1 gap-3 border-b border-[#E7E2D8] bg-[#FAF8F5]/50 p-6 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#E7E2D8] bg-white p-3.5">
+              <div className="text-[11px] font-semibold text-[#57534E]">Attendance Growth</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-lg font-extrabold text-slate-900">84.8%</span>
+                <span className="text-lg font-extrabold text-[#1C1917]">84.8%</span>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                   +10.8% vs Sem 1
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">Sem 1: 74.0% → Sem 2: 84.8%</div>
+              <div className="mt-0.5 text-[11px] text-[#78716C]">Sem 1: 74.0% → Sem 2: 84.8%</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-semibold text-slate-500">CIE Average Growth</div>
+            <div className="rounded-xl border border-[#E7E2D8] bg-white p-3.5">
+              <div className="text-[11px] font-semibold text-[#57534E]">CIE Average Growth</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-lg font-extrabold text-slate-900">18.2 / 20</span>
+                <span className="text-lg font-extrabold text-[#1C1917]">18.2 / 20</span>
                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
                   +2.4 vs Sem 1
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">Sem 1: 15.8 → Sem 2: 18.2</div>
+              <div className="mt-0.5 text-[11px] text-[#78716C]">Sem 1: 15.8 → Sem 2: 18.2</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] font-semibold text-slate-500">SGPA Progression</div>
+            <div className="rounded-xl border border-[#E7E2D8] bg-white p-3.5">
+              <div className="text-[11px] font-semibold text-[#57534E]">SGPA Progression</div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-lg font-extrabold text-slate-900">8.6 SGPA</span>
-                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                <span className="text-lg font-extrabold text-[#1C1917]">8.6 SGPA</span>
+                <span className="rounded-full bg-[#E6F2EE] px-2 py-0.5 text-[11px] font-bold text-[#1B5E4A]">
                   +0.8 Improvement
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">Sem 1: 7.8 → Sem 2 (Proj.): 8.6</div>
+              <div className="mt-0.5 text-[11px] text-[#78716C]">Sem 1: 7.8 → Sem 2 (Proj.): 8.6</div>
             </div>
           </div>
 
           {/* Semester-by-Semester Timeline */}
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {[
               {
                 sem: 'Semester 2 (Current)',
@@ -744,16 +744,16 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               <div key={item.sem} className="space-y-3 py-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{item.sem}</div>
-                    <div className="text-xs text-slate-500">{item.term}</div>
+                    <div className="text-sm font-bold text-[#1C1917]">{item.sem}</div>
+                    <div className="text-xs text-[#57534E]">{item.term}</div>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
                       item.status === 'IN PROGRESS'
-                        ? 'bg-blue-50 text-blue-700'
+                        ? 'bg-[#E6F2EE] text-[#1B5E4A]'
                         : item.status === 'COMPLETED'
                           ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-slate-100 text-slate-600'
+                          : 'bg-[#F2EFE9] text-[#57534E]'
                     }`}
                   >
                     {item.status}
@@ -763,8 +763,8 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                 {item.attendance !== null && (
                   <div className="flex flex-wrap items-center gap-4 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-500">Attendance:</span>
-                      <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
+                      <span className="font-semibold text-[#57534E]">Attendance:</span>
+                      <div className="h-2 w-24 overflow-hidden rounded-full bg-[#F2EFE9]">
                         <div
                           className={`h-2 rounded-full ${
                             item.attendance >= 75 ? 'bg-emerald-500' : 'bg-amber-500'
@@ -772,24 +772,24 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                           style={{ width: `${item.attendance}%` }}
                         />
                       </div>
-                      <span className="font-bold text-slate-800">{item.attendance}%</span>
+                      <span className="font-bold text-[#1C1917]">{item.attendance}%</span>
                     </div>
-                    <span className="text-slate-300">•</span>
+                    <span className="text-[#D6D0C4]">•</span>
                     <span>
-                      <span className="font-semibold text-slate-500">CIE Avg:</span>{' '}
-                      <strong className="text-slate-800">{item.cie}</strong>
+                      <span className="font-semibold text-[#57534E]">CIE Avg:</span>{' '}
+                      <strong className="text-[#1C1917]">{item.cie}</strong>
                     </span>
-                    <span className="text-slate-300">•</span>
+                    <span className="text-[#D6D0C4]">•</span>
                     <span>
-                      <span className="font-semibold text-slate-500">Result:</span>{' '}
-                      <strong className="text-slate-800">{item.sgpa}</strong>
+                      <span className="font-semibold text-[#57534E]">Result:</span>{' '}
+                      <strong className="text-[#1C1917]">{item.sgpa}</strong>
                     </span>
                   </div>
                 )}
 
                 <ul className="space-y-1 pl-1">
                   {item.improvements.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-[#57534E]">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                       <span>{point}</span>
                     </li>
@@ -803,14 +803,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Study Materials & Course Library */}
       {viewId === 'subjects' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               SUBJECT-WISE REPOSITORY • BCA SEM 2
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">Course Library & Study Materials</h3>
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">Course Library & Study Materials</h3>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {[
               { code: 'CS-201', title: 'DBMS Unit 3: BCNF & Transactions Notes.pdf', type: 'MAJOR', size: '2.4 MB' },
               { code: 'CS-202', title: 'Operating Systems: Deadlocks & Semaphores.pdf', type: 'MAJOR', size: '1.8 MB' },
@@ -818,19 +818,19 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             ].map((doc, i) => (
               <div key={i} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2EE] text-[#1B5E4A]">
                     <BookOpen className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{doc.title}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-sm font-bold text-[#1C1917]">{doc.title}</div>
+                    <div className="text-xs text-[#57534E]">
                       {doc.code} • {doc.type} • {doc.size}
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E2D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#FAF8F5]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download
@@ -843,14 +843,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* At-Risk Students Watchlist (<75%) */}
       {viewId === 'atrisk' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               EARLY WARNING • BELOW 75% THRESHOLD
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">At-Risk Student Watchlist</h3>
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">At-Risk Student Watchlist</h3>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {[
               { roll: '03', name: 'Amit Verma', pct: 68, needed: 4 },
               { roll: '06', name: 'Harsh Mehta', pct: 71, needed: 2 },
@@ -862,10 +862,10 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                     <AlertTriangle className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900">
+                    <div className="text-sm font-bold text-[#1C1917]">
                       Roll #{st.roll} • {st.name}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-[#57534E]">
                       Needs {st.needed} consecutive lectures to reach 75%
                     </div>
                   </div>
@@ -881,14 +881,14 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Timetable */}
       {viewId === 'timetable' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               DAILY SCHEDULE • BCA SEM 2 DIV A
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">Class Timetable</h3>
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">Class Timetable</h3>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {[
               { time: '10:00 AM - 11:00 AM', subject: 'Database Management Systems (CS-201)', room: 'Hall A' },
               { time: '11:30 AM - 12:30 PM', subject: 'Operating Systems (CS-202)', room: 'Lab 2' },
@@ -897,13 +897,13 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
             ].map((slot, i) => (
               <div key={i} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="flex items-center gap-3">
-                  <Calendar className="h-4 w-4 text-violet-600" />
+                  <Calendar className="h-4 w-4 text-[#C85A32]" />
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{slot.subject}</div>
-                    <div className="text-xs text-slate-500">{slot.time}</div>
+                    <div className="text-sm font-bold text-[#1C1917]">{slot.subject}</div>
+                    <div className="text-xs text-[#57534E]">{slot.time}</div>
                   </div>
                 </div>
-                <span className="rounded-xl bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span className="rounded-xl bg-[#F2EFE9] px-3 py-1 text-xs font-semibold text-[#1C1917]">
                   {slot.room}
                 </span>
               </div>
@@ -915,13 +915,13 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
       {/* HOD Correction Approvals */}
       {viewId === 'approvals' && (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-            <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-6 py-5">
+          <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+            <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-2 border-b border-[#E7E2D8] px-6 py-5">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                   AUDITED WORKFLOW • LOCKED RECORD CHANGES
                 </div>
-                <h3 className="mt-1 text-lg font-bold text-slate-900">
+                <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
                   Pending HOD Correction Approvals
                 </h3>
               </div>
@@ -931,20 +931,20 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                 </span>
               )}
             </div>
-            <div className="divide-y divide-slate-100 px-6">
+            <div className="divide-y divide-[#E7E2D8] px-6">
               {approvals.length === 0 && (
-                <div className="py-6 text-center text-xs text-slate-500">
+                <div className="py-6 text-center text-xs text-[#57534E]">
                   No correction requests yet.
                 </div>
               )}
               {approvals.map((item) => (
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{item.title}</div>
-                    <div className="text-xs text-slate-500">
-                      {item.requester} • <span className="font-semibold text-violet-700">{item.change}</span>
+                    <div className="text-sm font-bold text-[#1C1917]">{item.title}</div>
+                    <div className="text-xs text-[#57534E]">
+                      {item.requester} • <span className="font-semibold text-[#C85A32]">{item.change}</span>
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">{item.reason}</div>
+                    <div className="mt-1 text-xs text-[#57534E]">{item.reason}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     {item.status === 'PENDING' ? (
@@ -982,15 +982,15 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
           </div>
 
           {liveAuditLogs.length > 0 && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-              <div className="border-b border-slate-100 px-6 py-4">
-                <h4 className="text-sm font-bold text-slate-900">Recent Audit Logs (Live DB)</h4>
+            <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+              <div className="border-b border-[#E7E2D8] px-6 py-4">
+                <h4 className="text-sm font-bold text-[#1C1917]">Recent Audit Logs (Live DB)</h4>
               </div>
-              <div className="divide-y divide-slate-100 px-6">
+              <div className="divide-y divide-[#E7E2D8] px-6">
                 {liveAuditLogs.map((log) => (
                   <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-                    <span className="font-semibold text-slate-800">{log.action}</span>
-                    <span className="text-slate-500">
+                    <span className="font-semibold text-[#1C1917]">{log.action}</span>
+                    <span className="text-[#57534E]">
                       {log.actor_name ?? 'System'} • {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -1003,12 +1003,12 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Correction Requests / Grade Queries */}
       {viewId === 'queries' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header border-b border-slate-100 px-6 py-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header border-b border-[#E7E2D8] px-6 py-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
               {role === 'TEACHER' ? 'HOD APPROVAL REQUEST' : 'FACULTY GRADE INQUIRY'}
             </div>
-            <h3 className="mt-1 text-lg font-bold text-slate-900">
+            <h3 className="mt-1 text-lg font-bold text-[#1C1917]">
               {role === 'TEACHER' ? 'Request Locked Record Correction' : 'Submit a Grade or Attendance Query'}
             </h3>
           </div>
@@ -1022,8 +1022,8 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                     onClick={() => setQueryEntityType(t)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
                       queryEntityType === t
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-[#1C1917] text-white'
+                        : 'bg-[#F2EFE9] text-[#57534E] hover:bg-[#EAE5DC]'
                     }`}
                   >
                     {t === 'MARK' ? 'CIE Mark' : 'Attendance Session'}
@@ -1043,10 +1043,10 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                   ? 'Describe the locked attendance session or CIE mark to update and the reason...'
                   : 'Describe the subject, assessment, and discrepancy...'
               }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3 text-sm text-[#1C1917] focus:border-[#1B5E4A] focus:bg-white focus:outline-none"
             />
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[#57534E]">
                 {querySent
                   ? liveSyncMsg ?? 'Request logged for review ✓'
                   : 'All changes are recorded in audit_logs.'}
@@ -1055,7 +1055,7 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                 type="button"
                 disabled={!queryText.trim()}
                 onClick={handleSubmitQuery}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B5E4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#144738] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
                 Submit Request
@@ -1069,15 +1069,15 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
       {viewId === 'users' && (
         <>
           <AdminOnboardingPanel />
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
+          <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-card">
+          <div className="schedule-pastel-header flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E2D8] px-6 py-5">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
                 INSTITUTION DIRECTORY • RBAC
               </div>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">Users & Role Assignments</h3>
+              <h3 className="mt-1 text-lg font-bold text-[#1C1917]">Users & Role Assignments</h3>
             </div>
-            <div className="flex items-center gap-1 rounded-xl bg-white/80 p-1 ring-1 ring-slate-200">
+            <div className="flex items-center gap-1 rounded-xl bg-white/80 p-1 ring-1 ring-[#E7E2D8]">
               {(['ALL', 'STUDENT', 'TEACHER', 'HOD'] as const).map((r) => (
                 <button
                   key={r}
@@ -1085,8 +1085,8 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
                   onClick={() => setUserRoleFilter(r)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                     userRoleFilter === r
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'bg-[#1C1917] text-white'
+                      : 'text-[#57534E] hover:bg-[#F2EFE9]'
                   }`}
                 >
                   {r}
@@ -1094,21 +1094,21 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               ))}
             </div>
           </div>
-          <div className="divide-y divide-slate-100 px-6">
+          <div className="divide-y divide-[#E7E2D8] px-6">
             {directoryUsers.map((u) => (
               <div key={u.email} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2EFE9] text-[#57534E]">
                     <Users className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{u.name}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-sm font-bold text-[#1C1917]">{u.name}</div>
+                    <div className="text-xs text-[#57534E]">
                       {u.email} • {u.detail}
                     </div>
                   </div>
                 </div>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
+                <span className="rounded-full bg-[#E6F2EE] px-2.5 py-1 text-[11px] font-bold text-[#1B5E4A]">
                   {u.role}
                 </span>
               </div>
@@ -1120,17 +1120,17 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
 
       {/* Admin Live API & RBAC Health Check */}
       {viewId === 'system' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F2EE] text-[#1B5E4A]">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#1C1917]">
                   Backend API & RBAC Health Check
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#57534E]">
                   Verifies live connectivity to <code>/api/health</code> and protected{' '}
                   <code>/api/v1/admin/ping</code>.
                 </p>
@@ -1140,13 +1140,13 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               type="button"
               disabled={pingLoading}
               onClick={runAdminPing}
-              className="rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6D28D9] disabled:opacity-60"
+              className="rounded-xl bg-[#1B5E4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#144738] disabled:opacity-60"
             >
               {pingLoading ? 'Checking...' : 'Run Live Check'}
             </button>
           </div>
           {pingResult && (
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800">
+            <div className="mt-4 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3 font-mono text-xs text-[#1C1917]">
               {pingResult}
             </div>
           )}
@@ -1170,9 +1170,9 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
         'users',
         'system',
       ].includes(viewId) && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white p-6 shadow-card">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2EFE9] text-[#57534E]">
               {viewId === 'placement' ? (
                 <ClipboardCheck className="h-5 w-5" />
               ) : (
@@ -1180,10 +1180,10 @@ export function RoleViews({ viewId, role, mode, onBackHome }: RoleViewsProps) {
               )}
             </div>
             <div>
-              <h3 className="text-base font-bold capitalize text-slate-900">
+              <h3 className="text-base font-bold capitalize text-[#1C1917]">
                 {viewId.replace('-', ' ')} Module
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#57534E]">
                 {viewId === 'placement' || viewId === 'resume'
                   ? 'TPO & Placement features are scheduled for a later phase.'
                   : 'This module is ready to connect to the backend API.'}
