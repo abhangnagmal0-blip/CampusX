@@ -61,3 +61,32 @@ export async function invalidateCacheKeys(...keys: string[]): Promise<void> {
     // Non-fatal
   }
 }
+
+export async function getOrSetTenantCache<T>(
+  institutionId: string,
+  namespace: string,
+  id: string,
+  ttlSec: number,
+  loader: () => Promise<T>,
+): Promise<T> {
+  const key = tenantCacheKey(institutionId, namespace, id);
+  const cached = await getCachedJson<T>(key);
+  if (cached !== null) return cached;
+  const fresh = await loader();
+  await setCachedJson(key, fresh, ttlSec);
+  return fresh;
+}
+
+// Distributed fixed-window counter for rate limiting across serverless instances.
+// Returns null when Redis is not configured or unreachable so callers can fall back cleanly.
+export async function incrementRateCounter(key: string, windowSec: number): Promise<number | null> {
+  const redis = getRedisClient();
+  if (!redis) return null;
+  try {
+    const count = await redis.incr(key);
+    if (count === 1) await redis.expire(key, windowSec);
+    return count;
+  } catch {
+    return null;
+  }
+}

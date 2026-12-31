@@ -31,4 +31,13 @@ describe('redis config helpers', () => {
     ).resolves.toBeUndefined();
     await expect(invalidateCacheKeys('tenant:inst-1:academic:departments')).resolves.toBeUndefined();
   });
+
+  it('executes loader on cache miss and returns null for incrementRateCounter when Redis is unset', async () => {
+    const { getOrSetTenantCache, incrementRateCounter } = await import('../src/config/redis');
+    const loader = vi.fn(async () => [{ id: 'dept-1' }]);
+    const res = await getOrSetTenantCache('inst-1', 'academic', 'departments', 60, loader);
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(res).toEqual([{ id: 'dept-1' }]);
+    await expect(incrementRateCounter('rl:login:1.2.3.4', 900)).resolves.toBeNull();
+  });
 });

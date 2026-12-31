@@ -1,5 +1,6 @@
 import { env } from '../../config/env';
 import { pool, withTenantTransaction } from '../../config/db';
+import { getOrSetTenantCache, invalidateCacheKeys, tenantCacheKey } from '../../config/redis';
 import { generateOtp, hashOtp, hashPassword, safeEqualHex } from '../../lib/crypto';
 import { AppError } from '../../lib/errors';
 import type { Actor, Role } from '../access/actor';
@@ -90,6 +91,7 @@ export async function inviteSingleUser(actor: Actor, input: InviteInput) {
       return { userId, membershipId, email: input.email, status: 'INVITED' as const };
     });
 
+    await invalidateCacheKeys(tenantCacheKey(actor.institutionId, 'onboarding', 'users:all'));
     flushOutboxSoon();
     return result;
   } catch (err) {
@@ -187,7 +189,9 @@ export async function bulkImportCsv(
 export async function listDefaultClassSections() {
   const inst = await repo.findInstitutionByCode(pool, env.DEFAULT_INSTITUTION_CODE);
   if (!inst) return [];
-  return repo.listClassSectionsByInstitution(pool, inst.id);
+  return getOrSetTenantCache(inst.id, 'onboarding', 'sections', 300, () =>
+    repo.listClassSectionsByInstitution(pool, inst.id),
+  );
 }
 
 export async function registerStudent(input: {
@@ -247,6 +251,7 @@ export async function registerStudent(input: {
       });
     });
 
+    await invalidateCacheKeys(tenantCacheKey(inst.id, 'onboarding', 'users:all'));
     flushOutboxSoon();
     return { message: 'Registration submitted. Check your email for the 6-digit verification code.' };
   } catch (err) {
@@ -286,6 +291,13 @@ export async function verifyStudentSignupOtp(email: string, code: string) {
 }
 
 export async function listUsers(actor: Actor, status?: string) {
+  if (!status) {
+    return getOrSetTenantCache(actor.institutionId, 'onboarding', 'users:all', 60, () =>
+      withTenantTransaction(actor.institutionId, (tx) =>
+        repo.listInstitutionUsers(tx, actor.institutionId),
+      ),
+    );
+  }
   return withTenantTransaction(actor.institutionId, (tx) =>
     repo.listInstitutionUsers(tx, actor.institutionId, status),
   );
@@ -297,7 +309,7 @@ export async function decidePendingStudent(
   decision: 'APPROVED' | 'REJECTED',
   note?: string,
 ) {
-  return withTenantTransaction(actor.institutionId, async (tx) => {
+  const updated = await withTenantTransaction(actor.institutionId, async (tx) => {
     const target = await repo.findPendingMembership(tx, actor.institutionId, membershipId);
     if (!target) throw AppError.notFound('Membership not found');
     if (target.status !== 'PENDING') {
@@ -319,4 +331,6 @@ export async function decidePendingStudent(
 
     return { membershipId, status: nextStatus };
   });
+  await invalidateCacheKeys(tenantCacheKey(actor.institutionId, 'onboarding', 'users:all'));
+  return updated;
 }
