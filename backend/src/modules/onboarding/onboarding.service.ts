@@ -90,7 +90,7 @@ export async function inviteSingleUser(actor: Actor, input: InviteInput) {
       return { userId, membershipId, email: input.email, status: 'INVITED' as const };
     });
 
-    flushOutboxSoon();
+    await flushOutboxSoon();
     return result;
   } catch (err) {
     mapPgConflict(err);
@@ -247,7 +247,7 @@ export async function registerStudent(input: {
       });
     });
 
-    flushOutboxSoon();
+    await flushOutboxSoon();
     return { message: 'Registration submitted. Check your email for the 6-digit verification code.' };
   } catch (err) {
     mapPgConflict(err);

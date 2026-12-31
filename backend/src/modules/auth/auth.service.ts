@@ -79,7 +79,7 @@ async function issueOtp(u: UserRow, purpose: OtpPurpose) {
     await repo.replaceOtp(tx, u.id, purpose, hashOtp(u.id, purpose, code), new Date(Date.now() + ttl * 60_000));
     await queueEmail(tx, { to: u.email, institutionId: u.institution_id, ...otpEmail(purpose, u.full_name, code, ttl) });
   });
-  flushOutboxSoon(); // send now, after the transaction has committed
+  await flushOutboxSoon(); // send now, after the transaction has committed
 }
 
 // Checks a submitted code. Returns true once, then the code is spent.
@@ -137,7 +137,7 @@ export async function resetPassword(email: string, code: string, newPassword: st
       action: 'PASSWORD_RESET', entityType: 'user', entityId: u.id });
     await queueEmail(tx, { to: u.email, institutionId: u.institution_id, ...passwordChangedEmail(u.full_name) });
   });
-  flushOutboxSoon();
+  await flushOutboxSoon();
 }
 
 // ---------------------------------------------------------------- invited users set a password
@@ -205,7 +205,7 @@ export async function changePassword(actor: Actor, currentPassword: string, newP
       action: 'PASSWORD_CHANGED', entityType: 'user', entityId: actor.userId });
     await queueEmail(tx, { to: actor.email, institutionId: actor.institutionId, ...passwordChangedEmail(actor.fullName) });
   });
-  flushOutboxSoon();
+  await flushOutboxSoon();
   const fresh = await repo.findUserById(pool, actor.userId);
   return startSession(fresh as UserRow & { membership_id: string }, meta); // this device stays signed in
 }

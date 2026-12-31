@@ -77,5 +77,11 @@ export async function flushOutbox(): Promise<number> {
   return sent;
 }
 
-// Fire-and-forget: try to send right away without making the user wait.
-export const flushOutboxSoon = () => { flushOutbox().catch((e) => console.error('email flush failed', e)); };
+// Awaitable safe flush: completes SMTP/API delivery before serverless handlers freeze, without failing the request.
+export async function flushOutboxSoon(): Promise<void> {
+  try {
+    await flushOutbox();
+  } catch (e) {
+    console.error('email flush failed', e);
+  }
+}
