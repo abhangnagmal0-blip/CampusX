@@ -11,12 +11,11 @@ export async function findInstitutionByCode(db: Db, code: string): Promise<{ id:
 
 export async function listClassSectionsByInstitution(db: Db, institutionId: string) {
   const r = await db.query(
-    `SELECT cs.id, cs.name AS division, s.number AS semester_number, p.code AS program_code
+    `SELECT cs.id, cs.section_name AS division, cs.semester_no AS semester_number, p.code AS program_code
      FROM class_sections cs
-     JOIN semesters s ON s.id = cs.semester_id AND s.institution_id = cs.institution_id
-     JOIN programs p ON p.id = s.program_id AND p.institution_id = cs.institution_id
+     JOIN programs p ON p.id = cs.program_id AND p.institution_id = cs.institution_id
      WHERE cs.institution_id = $1
-     ORDER BY p.code, s.number, cs.name`,
+     ORDER BY p.code, cs.semester_no, cs.section_name`,
     [institutionId],
   );
   return r.rows;
